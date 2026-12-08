@@ -4,6 +4,8 @@ export { About } from './About';
 export { Stats } from './Stats';
 export { Skills } from './Skills';
 export { Work } from './Work';
+export { Projects } from './Projects';
+export { ProjectCard } from './ProjectCard';
 export { WorkCard } from './WorkCard';
 export { Contact } from './Contact';
 export { Footer } from './Footer';

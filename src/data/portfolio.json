@@ -1,10 +1,13 @@
 {
   "personal": {
     "name": "Moonis Ahmed",
-    "title": "Full Stack Software Engineer",
-    "titleDisplay": ["Full Stack", "Software Engineer"],
+    "title": "Senior Software Engineer",
+    "titleDisplay": [
+      "Senior Software",
+      "Engineer"
+    ],
     "location": "Calgary, AB",
-    "tagline": "7 years building enterprise-grade SaaS products. From test automation to React + GraphQL features serving 100K+ users.",
+    "tagline": "7 years building enterprise SaaS at Replicon and Deltek, shipping React and GraphQL features for 100K+ users. Now building and shipping my own products end to end.",
     "availability": "Open to opportunities"
   },
   "contact": {
@@ -14,47 +17,93 @@
   },
   "about": {
     "bio": [
-      "I'm a full-stack software engineer with a strong foundation in both frontend development and test automation. I've spent 7 years at Replicon and Deltek shipping end-to-end features — from technical design through production launch.",
-      "I care about code quality, developer experience, and building systems that are resilient and maintainable. Outside of coding, I'm passionate about AI tooling and leveraging it to accelerate engineering workflows.",
+      "I'm a senior full-stack software engineer with 7 years at Replicon and Deltek shipping end-to-end features, from technical design through production launch, on a professional services automation platform used by enterprise clients.",
+      "I care about code quality, developer experience, and building systems that are resilient and maintainable. Lately I have been designing, building, and deploying my own products end to end, including PeopleCycle, a people platform for performance reviews and calibration, and Value Ledger, a stock valuation dashboard. Both are live and linked in the projects section below.",
       "Bachelor's degree in Computer Science (Software Engineering) from the University of Calgary."
     ],
     "stats": [
-      { "value": "7 yrs", "label": "Hands-on industry experience" },
-      { "value": "100K+", "label": "Enterprise users served" },
-      { "value": "90%", "label": "Reduction in testing costs" },
-      { "value": "5→1", "label": "Day release cycle reduction" }
+      {
+        "value": "7 yrs",
+        "label": "Hands-on industry experience"
+      },
+      {
+        "value": "100K+",
+        "label": "Enterprise users served"
+      },
+      {
+        "value": "90%",
+        "label": "Reduction in testing costs"
+      },
+      {
+        "value": "5\u21921",
+        "label": "Day release cycle reduction"
+      }
     ]
   },
   "skills": [
     {
       "category": "Frontend",
-      "skills": ["React", "TypeScript", "Material UI", "Webpack"]
+      "skills": [
+        "React",
+        "TypeScript",
+        "Next.js",
+        "Material UI",
+        "Webpack"
+      ]
     },
     {
       "category": "Backend & APIs",
-      "skills": ["Node.js", "Apollo GraphQL", "WebSockets", "PostgreSQL"]
+      "skills": [
+        "Node.js",
+        "Python",
+        "FastAPI",
+        "Apollo GraphQL",
+        "WebSockets",
+        "PostgreSQL"
+      ]
     },
     {
       "category": "Testing",
-      "skills": ["Puppeteer", "Selenium", "Jest", "WebdriverIO"]
+      "skills": [
+        "Puppeteer",
+        "Selenium",
+        "Jest",
+        "WebdriverIO"
+      ]
     },
     {
       "category": "Cloud & DevOps",
-      "skills": ["AWS", "Jenkins", "CI/CD", "S3", "Lambda"]
+      "skills": [
+        "AWS",
+        "Jenkins",
+        "CI/CD",
+        "S3",
+        "Lambda"
+      ]
     },
     {
       "category": "AI Tools",
-      "skills": ["Claude Code", "Copilot", "MCP Servers", "Prompt Engineering"]
+      "skills": [
+        "Claude Code",
+        "Copilot",
+        "MCP Servers",
+        "Prompt Engineering"
+      ]
     },
     {
       "category": "Process",
-      "skills": ["Agile", "WCAG", "LaunchDarkly", "Feature Flags"]
+      "skills": [
+        "Agile",
+        "WCAG",
+        "LaunchDarkly",
+        "Feature Flags"
+      ]
     }
   ],
   "work": [
     {
-      "title": "Software Engineer III · Full Stack",
-      "period": "Nov 2021 – Jan 2026",
+      "title": "Software Engineer III \u00b7 Full Stack",
+      "period": "Nov 2021 \u2013 Jan 2026",
       "startDate": "2021-11",
       "endDate": "2026-01",
       "company": "Deltek (Replicon)",
@@ -67,34 +116,93 @@
         "Mentored junior developers and coordinated cross-team stakeholder handoffs for timely feature rollouts.",
         "Won internal AI Hackathon (2025) for applied prompt engineering and AI tooling innovations."
       ],
-      "stack": ["React", "TypeScript", "Apollo GraphQL", "AWS", "Jenkins", "CI/CD"]
+      "stack": [
+        "React",
+        "TypeScript",
+        "Apollo GraphQL",
+        "AWS",
+        "Jenkins",
+        "CI/CD"
+      ]
     },
     {
-      "title": "Software Developer · Test Automation",
-      "period": "Jan 2019 – Nov 2021",
+      "title": "Software Developer \u00b7 Test Automation",
+      "period": "Jan 2019 \u2013 Nov 2021",
       "startDate": "2019-01",
       "endDate": "2021-11",
       "company": "Replicon",
       "location": "Calgary, AB",
       "description": "Zero-to-one contributor to a new professional services automation product. Owned test automation infrastructure end-to-end and drove major improvements in release reliability and cost efficiency.",
       "bullets": [
-        "Automated UI testing with Puppeteer, Selenium, and WebdriverIO — compressed the release cycle from five days to one.",
+        "Automated UI testing with Puppeteer, Selenium, and WebdriverIO \u2014 compressed the release cycle from five days to one.",
         "Migrated testing infrastructure from BrowserStack to AWS Device Farm, cutting annual testing costs by 90%.",
         "Led on-call incident response, running structured root cause analyses and no-blame postmortems.",
         "Honored as Replicon MVP (Q3 2019) for measurable technical impact and team leadership."
       ],
-      "stack": ["Jest", "Puppeteer", "Selenium", "WebdriverIO", "AWS Device Farm", "S3"]
+      "stack": [
+        "Jest",
+        "Puppeteer",
+        "Selenium",
+        "WebdriverIO",
+        "AWS Device Farm",
+        "S3"
+      ]
     },
     {
       "title": "Software Developer Intern",
-      "period": "Jan 2018 – Sep 2018",
+      "period": "Jan 2018 \u2013 Sep 2018",
       "startDate": "2018-01",
       "endDate": "2018-09",
       "company": "Employment and Social Development Canada",
       "location": "Calgary, AB",
       "description": "Developed a community hub for ESDC managers using Node.js and the SharePoint REST API. Participated in daily scrums and release planning with stakeholders.",
       "bullets": [],
-      "stack": ["Node.js", "SharePoint", "HTML/CSS/JS"]
+      "stack": [
+        "Node.js",
+        "SharePoint",
+        "HTML/CSS/JS"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Value Ledger",
+      "year": "2026",
+      "tagline": "Stock valuation dashboard: Buffett, Graham, and Lynch in one number",
+      "description": "Enter any ticker and get a Median Intrinsic Value triangulated from three classic valuation models, with a moat scorecard, financial charts, and a sensitivity heatmap. Market data is fetched live, and an SEC EDGAR fallback pipeline rebuilds a company's financial statements from its filings whenever the primary data source is unavailable, so valuations keep working.",
+      "bullets": [
+        "Buffett two-stage owner earnings DCF with stock-based compensation deducted and a 25% margin of safety, alongside Graham's revised formula and Lynch's PEGY fair value.",
+        "SEC EDGAR fallback serves AAPL, MSFT, and other filers end to end when Yahoo Finance blocks data-center requests.",
+        "Split-aware share counts and multi-class share handling (GOOGL, BRK-B) keep per-share values honest instead of inflated.",
+        "Stress-test any valuation live with custom discount rate, growth, and margin of safety assumptions."
+      ],
+      "stack": [
+        "Python",
+        "FastAPI",
+        "React",
+        "TypeScript"
+      ],
+      "liveUrl": "https://wbiv.moonisahmed.com",
+      "repoUrl": "https://github.com/moonisahmed/wbiv"
+    },
+    {
+      "name": "PeopleCycle",
+      "year": "2026",
+      "tagline": "A mini people platform: performance reviews, calibration, and merit planning",
+      "description": "A working demo of the internal tools a People team runs on: performance review cycles, calibration sessions, a merit increase worksheet, mentor matching, and a full audit trail. Access is enforced on the server by reporting line, so managers only ever see their own reports, and compensation and calibration data stay gated to HR admins and direct managers.",
+      "bullets": [
+        "Server-side access control by reporting line and role, not just hidden UI: compensation and calibration are gated to HR admins and direct-report managers.",
+        "Password login with HMAC-signed session cookies and three demo personas: individual contributor, manager, and HR admin.",
+        "Audit trail records who changed what across reviews, calibration, and merit decisions."
+      ],
+      "stack": [
+        "Next.js",
+        "TypeScript",
+        "PostgreSQL",
+        "Prisma"
+      ],
+      "liveUrl": "https://peoplecycle.moonisahmed.com",
+      "repoUrl": "https://github.com/moonisahmed/peoplecycle"
     }
   ]
 }
