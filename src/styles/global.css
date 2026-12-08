@@ -378,6 +378,35 @@ img {
   flex-wrap: wrap;
 }
 
+.hero-projects {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hero-project-link {
+  display: inline-block;
+  line-height: 0;
+  border-radius: 10px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.hero-project-link:hover {
+  transform: translateY(-1px);
+  opacity: 0.9;
+}
+
+.hero-project-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.hero-project-link img {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
