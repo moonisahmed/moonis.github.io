@@ -63,6 +63,7 @@ export function Navbar({ name }: NavbarProps) {
       <div className="nav-inner">
         <a href="#hero" className="nav-name">
           <span className="sr-only">Go to top - </span>
+          <img className="nav-logo" src="/favicon.svg" alt="" aria-hidden="true" width={26} height={26} />
           {name}
         </a>
         <div className="nav-controls">

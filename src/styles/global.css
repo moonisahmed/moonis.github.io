@@ -170,6 +170,22 @@ img {
   font-size: 15px;
   font-weight: 500;
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.nav-logo {
+  display: block;
+  border-radius: 6px;
+}
+
+/* Logos are near-black tiles with white marks; invert them in dark mode
+   so they stay visible against the dark background. */
+[data-theme="dark"] .nav-logo,
+[data-theme="dark"] .project-logo,
+[data-theme="dark"] .hero-project-link img {
+  filter: invert(1);
 }
 
 .nav-name:hover {
