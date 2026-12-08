@@ -10,7 +10,10 @@ export function ProjectCard({ project }: ProjectCardProps) {
   return (
     <article className="work-card" role="listitem">
       <header className="work-header">
-        <h3 className="work-title">{project.name}</h3>
+        <div className="project-brand">
+          <img className="project-logo" src={project.logo} alt="" width={40} height={40} />
+          <h3 className="work-title">{project.name}</h3>
+        </div>
         <span className="work-period">{project.year}</span>
       </header>
       <p className="work-company">{project.tagline}</p>

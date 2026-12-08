@@ -41,6 +41,7 @@ export interface About {
 }
 
 export interface Project {
+  logo: string;
   name: string;
   year: string;
   tagline: string;
@@ -104,6 +105,7 @@ export function validatePortfolioData(data: unknown): data is PortfolioData {
   for (const entry of d.projects) {
     const project = entry as Record<string, unknown>;
     if (
+      typeof project.logo !== 'string' ||
       typeof project.name !== 'string' ||
       typeof project.tagline !== 'string' ||
       typeof project.description !== 'string' ||
