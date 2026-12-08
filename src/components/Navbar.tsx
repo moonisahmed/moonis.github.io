@@ -86,6 +86,7 @@ export function Navbar({ name }: NavbarProps) {
         <ul id="nav-menu" className={`nav-links${isOpen ? ' open' : ''}`}>
           <li><a href="#about" onClick={closeMenu}>About</a></li>
           <li><a href="#work" onClick={closeMenu}>Work</a></li>
+          <li><a href="#projects" onClick={closeMenu}>Projects</a></li>
           <li><a href="#contact" onClick={closeMenu}>Contact</a></li>
         </ul>
       </div>

@@ -1,4 +1,4 @@
-import { Navbar, Hero, About, Work, Contact, Footer, ErrorBoundary } from './components';
+import { Navbar, Hero, About, Work, Projects, Contact, Footer, ErrorBoundary } from './components';
 import portfolioData from './data/portfolio.json';
 import { validatePortfolioData } from './types/portfolio';
 
@@ -20,6 +20,7 @@ function App() {
         <Hero personal={data.personal} contact={data.contact} />
         <About about={data.about} skills={data.skills} />
         <Work work={data.work} />
+        <Projects projects={data.projects} />
         <Contact contact={data.contact} location={data.personal.location} />
       </main>
       <Footer name={data.personal.name} contact={data.contact} />

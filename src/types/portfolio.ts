@@ -40,12 +40,24 @@ export interface About {
   stats: Stat[];
 }
 
+export interface Project {
+  name: string;
+  year: string;
+  tagline: string;
+  description: string;
+  bullets: string[];
+  stack: string[];
+  liveUrl: string;
+  repoUrl: string;
+}
+
 export interface PortfolioData {
   personal: Personal;
   contact: Contact;
   about: About;
   skills: SkillGroup[];
   work: WorkExperience[];
+  projects: Project[];
 }
 
 // Runtime validation helper
@@ -83,6 +95,25 @@ export function validatePortfolioData(data: unknown): data is PortfolioData {
   // Check work is array
   if (!Array.isArray(d.work)) {
     return false;
+  }
+
+  // Check projects is an array of well-formed project entries
+  if (!Array.isArray(d.projects)) {
+    return false;
+  }
+  for (const entry of d.projects) {
+    const project = entry as Record<string, unknown>;
+    if (
+      typeof project.name !== 'string' ||
+      typeof project.tagline !== 'string' ||
+      typeof project.description !== 'string' ||
+      typeof project.liveUrl !== 'string' ||
+      typeof project.repoUrl !== 'string' ||
+      !Array.isArray(project.bullets) ||
+      !Array.isArray(project.stack)
+    ) {
+      return false;
+    }
   }
 
   return true;

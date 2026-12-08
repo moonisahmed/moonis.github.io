@@ -8,6 +8,10 @@ import {
   SiApollographql,
   SiSocketdotio,
   SiPostgresql,
+  SiNextdotjs,
+  SiPython,
+  SiFastapi,
+  SiPrisma,
   SiPuppeteer,
   SiSelenium,
   SiJest,
@@ -43,6 +47,10 @@ const skillIconMap: Record<string, IconType> = {
   'Apollo GraphQL': SiApollographql,
   'WebSockets': SiSocketdotio,
   'PostgreSQL': SiPostgresql,
+  'Next.js': SiNextdotjs,
+  'Python': SiPython,
+  'FastAPI': SiFastapi,
+  'Prisma': SiPrisma,
 
   // Testing
   'Puppeteer': SiPuppeteer,
