@@ -1,13 +1,13 @@
 {
   "personal": {
     "name": "Moonis Ahmed",
-    "title": "Senior Software Engineer",
+    "title": "Senior Full Stack Software Engineer",
     "titleDisplay": [
-      "Senior Software",
-      "Engineer"
+      "Senior Full Stack",
+      "Software Engineer"
     ],
     "location": "Calgary, AB",
-    "tagline": "7 years building enterprise SaaS at Replicon and Deltek, shipping React and GraphQL features for 100K+ users. Now building and shipping my own products end to end.",
+    "tagline": "Senior full stack software engineer with 7+ years of experience building and scaling enterprise SaaS products used by 100K+ active users. Core engineer on the Polaris PSA platform, owning features end to end across React, TypeScript, Node.js, Apollo GraphQL, PostgreSQL, and AWS.",
     "availability": "Open to opportunities"
   },
   "contact": {
@@ -17,9 +17,9 @@
   },
   "about": {
     "bio": [
-      "I'm a senior full-stack software engineer with 7 years at Replicon and Deltek shipping end-to-end features, from technical design through production launch, on a professional services automation platform used by enterprise clients.",
+      "I'm a senior full stack software engineer with 7+ years of experience building and scaling enterprise SaaS products used by 100K+ active users. As a core engineer on Deltek's Polaris PSA platform, I own features end to end: technical design, GraphQL APIs, React frontend, rollout, and operations. My impact runs through reliability and developer productivity: an AI assisted test triage system that cut failure investigation from hours to minutes, legacy stack modernization (React 16 to 18, Apollo Server v2 to v4), and a roughly 90% reduction in testing infrastructure costs. I mentor engineers and lead quarterly planning and technical debt initiatives.",
       "I care about code quality, developer experience, and building systems that are resilient and maintainable. Lately I have been designing, building, and deploying my own products end to end, including PeopleCycle, a people platform for performance reviews and calibration, and Mr. Market, a stock valuation dashboard. Both are live and linked in the projects section below.",
-      "Bachelor's degree in Computer Science (Software Engineering) from the University of Calgary."
+      "Bachelor of Science in Computer Science (Software Engineering concentration) from the University of Calgary, 2018."
     ],
     "stats": [
       {
@@ -35,7 +35,7 @@
         "label": "Reduction in testing costs"
       },
       {
-        "value": "5\u21921",
+        "value": "5→1",
         "label": "Day release cycle reduction"
       }
     ]
@@ -46,111 +46,116 @@
       "skills": [
         "React",
         "TypeScript",
-        "Next.js",
         "Material UI",
-        "Webpack"
+        "Webpack",
+        "WCAG Accessibility"
       ]
     },
     {
-      "category": "Backend & APIs",
+      "category": "Backend & Data",
       "skills": [
         "Node.js",
-        "Python",
-        "FastAPI",
         "Apollo GraphQL",
+        "REST",
         "WebSockets",
-        "PostgreSQL"
-      ]
-    },
-    {
-      "category": "Testing",
-      "skills": [
-        "Puppeteer",
-        "Selenium",
-        "Jest",
-        "WebdriverIO"
+        "PostgreSQL",
+        "DynamoDB",
+        "Elasticsearch"
       ]
     },
     {
       "category": "Cloud & DevOps",
       "skills": [
         "AWS",
+        "Lambda",
+        "S3",
+        "SQS",
+        "AWS Device Farm",
         "Jenkins",
         "CI/CD",
-        "S3",
-        "Lambda"
+        "LaunchDarkly",
+        "Sentry"
       ]
     },
     {
-      "category": "AI Tools",
+      "category": "Testing & Quality",
+      "skills": [
+        "Jest",
+        "Puppeteer",
+        "Selenium",
+        "WebdriverIO",
+        "React Testing Library"
+      ]
+    },
+    {
+      "category": "AI Tooling",
       "skills": [
         "Claude Code",
-        "Copilot",
+        "GitHub Copilot",
         "MCP Servers",
         "Prompt Engineering"
-      ]
-    },
-    {
-      "category": "Process",
-      "skills": [
-        "Agile",
-        "WCAG",
-        "LaunchDarkly",
-        "Feature Flags"
       ]
     }
   ],
   "work": [
     {
-      "title": "Software Engineer III \u00b7 Full Stack",
-      "period": "Nov 2021 \u2013 Jan 2026",
-      "startDate": "2021-11",
+      "title": "Full Stack Software Engineer (Software Engineer III)",
+      "period": "Nov 2023 – Jan 2026",
+      "startDate": "2023-11",
       "endDate": "2026-01",
       "company": "Deltek (Replicon)",
       "location": "Calgary, AB",
-      "description": "Led full-stack feature development for a professional services automation SaaS product serving enterprise clients. Worked across React, Apollo GraphQL, and AWS while collaborating with product, design, QA, and senior engineering.",
+      "description": "Owned quarterly feature epics for the Polaris PSA platform end to end, from technical design with senior and principal engineers through estimates, implementation, QA, and feature flagged rollout, presenting progress in biweekly demos to leadership and stakeholders.",
       "bullets": [
-        "Built an AI-assisted test triage tool that reduced pipeline failure diagnosis from hours to minutes.",
-        "Upgraded the frontend and middleware stack to the latest React and Apollo/GraphQL versions with minimal disruption.",
-        "Built a modern integration testing framework and migrated legacy tests, enabling early MVP readiness.",
-        "Mentored junior developers and coordinated cross-team stakeholder handoffs for timely feature rollouts.",
-        "Won internal AI Hackathon (2025) for applied prompt engineering and AI tooling innovations."
+        "Designed and built GraphQL APIs and data flows for resource allocation, including cost optimization logic accounting for local schedule hours, multi country billing rates and conversions, and worked hours to forecast project, client, and program costs.",
+        "Built time series and search infrastructure with allocation records in DynamoDB, indexed to Elasticsearch via stream triggered Lambdas, coordinating downstream services over SQS, with attention to query efficiency, caching, and minimizing overfetching.",
+        "Created an AI assisted acceptance test triage system and tracking database that classify failures (network, flakiness, feature flag drift) and surface repeat offenders, cutting pipeline failure investigation from hours to minutes.",
+        "Modernized the frontend and middleware stack (React 16 to 18, Apollo Server v2 to v4, Webpack, WebSockets), running legacy and new packages side by side behind feature flags and using Claude Code to migrate Enzyme tests to React Testing Library, delivering ahead of schedule with minimal disruption.",
+        "Built a CLI tool on LaunchDarkly's MCP server so developers could inspect feature flag states across local, staging, and production environments without relying on shared keys.",
+        "Served as on call lead for customer incidents: coordinated responders, peer reviewed fixes, communicated timelines to customers, and ran no blame postmortems. Led quarterly technical debt initiatives and mentored junior and intermediate engineers.",
+        "Won Deltek's internal AI Hackathon (2025) for applied prompt engineering and AI tooling innovations."
       ],
       "stack": [
         "React",
         "TypeScript",
         "Apollo GraphQL",
+        "Node.js",
+        "PostgreSQL",
+        "DynamoDB",
+        "Elasticsearch",
         "AWS",
-        "Jenkins",
-        "CI/CD"
+        "LaunchDarkly"
       ]
     },
     {
-      "title": "Software Developer \u00b7 Test Automation",
-      "period": "Jan 2019 \u2013 Nov 2021",
+      "title": "Software Engineer III (Test Automation to Software Engineer I)",
+      "period": "Jan 2019 – Nov 2023",
       "startDate": "2019-01",
-      "endDate": "2021-11",
+      "endDate": "2023-11",
       "company": "Replicon",
       "location": "Calgary, AB",
-      "description": "Zero-to-one contributor to a new professional services automation product. Owned test automation infrastructure end-to-end and drove major improvements in release reliability and cost efficiency.",
+      "description": "Core engineer on the zero to one Polaris PSA product, contributing across frontend, backend, infrastructure, and testing from pre MVP through scale.",
       "bullets": [
-        "Automated UI testing with Puppeteer, Selenium, and WebdriverIO \u2014 compressed the release cycle from five days to one.",
-        "Migrated testing infrastructure from BrowserStack to AWS Device Farm, cutting annual testing costs by 90%.",
-        "Led on-call incident response, running structured root cause analyses and no-blame postmortems.",
-        "Honored as Replicon MVP (Q3 2019) for measurable technical impact and team leadership."
+        "Pitched and built a modern integration testing framework for the new product, presenting stack options with pros, cons, and estimates to principal engineers and the Director of Engineering, then migrated legacy suites onto it, improving coverage and release confidence.",
+        "Led UI automation with Puppeteer, Selenium, WebdriverIO, and Jest, including feature flag on/off permutations, and built CI dashboards to identify and eliminate flaky tests, helping cut the production release cycle from five days to one day.",
+        "Migrated UI testing infrastructure from BrowserStack to AWS Device Farm with S3 hosted artifacts, reducing annual testing costs by about 90%.",
+        "Championed WCAG accessibility compliance across core UI surfaces and safe, feature flagged rollouts.",
+        "Named Replicon MVP (Q3 2019) for technical impact and leadership."
       ],
       "stack": [
         "Jest",
         "Puppeteer",
         "Selenium",
         "WebdriverIO",
+        "React Testing Library",
         "AWS Device Farm",
-        "S3"
+        "S3",
+        "CI/CD"
       ]
     },
     {
       "title": "Software Developer Intern",
-      "period": "Jan 2018 \u2013 Sep 2018",
+      "period": "Jan 2018 – Sep 2018",
       "startDate": "2018-01",
       "endDate": "2018-09",
       "company": "Employment and Social Development Canada",
