@@ -17,7 +17,7 @@ function App() {
       </a>
       <Navbar name={data.personal.name} />
       <main id="main-content" className="main">
-        <Hero personal={data.personal} contact={data.contact} />
+        <Hero personal={data.personal} contact={data.contact} projects={data.projects} />
         <About about={data.about} skills={data.skills} />
         <Work work={data.work} />
         <Projects projects={data.projects} />

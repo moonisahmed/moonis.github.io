@@ -166,6 +166,7 @@
   ],
   "projects": [
     {
+      "logo": "/projects/value-ledger.svg",
       "name": "Value Ledger",
       "year": "2026",
       "tagline": "Stock valuation dashboard: Buffett, Graham, and Lynch in one number",
@@ -186,6 +187,7 @@
       "repoUrl": "https://github.com/moonisahmed/wbiv"
     },
     {
+      "logo": "/projects/peoplecycle.svg",
       "name": "PeopleCycle",
       "year": "2026",
       "tagline": "A mini people platform: performance reviews, calibration, and merit planning",

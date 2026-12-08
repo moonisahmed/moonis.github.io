@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { FaLinkedinIn, FaGithub, FaEnvelope, FaBriefcase } from 'react-icons/fa6';
-import type { Personal, Contact } from '../types/portfolio';
+import type { Personal, Contact, Project } from '../types/portfolio';
 import { useInView } from '../hooks/useInView';
 import { useRef } from 'react';
 
 interface HeroProps {
   personal: Personal;
   contact: Contact;
+  projects: Project[];
 }
 
-export function Hero({ personal, contact }: HeroProps) {
+export function Hero({ personal, contact, projects }: HeroProps) {
   const [imageError, setImageError] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const ref = useRef<HTMLElement>(null);
@@ -83,6 +84,22 @@ export function Hero({ personal, contact }: HeroProps) {
           <FaEnvelope className="btn-icon" aria-hidden="true" />
           Email me
         </a>
+        <span className="hero-projects">
+          {projects.map((project) => (
+            <a
+              key={project.name}
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hero-project-link"
+              aria-label={`${project.name} live demo`}
+              title={project.name}
+            >
+              <img src={project.logo} alt="" width={44} height={44} />
+              <span className="sr-only"> (opens in new tab)</span>
+            </a>
+          ))}
+        </span>
       </div>
     </section>
   );
