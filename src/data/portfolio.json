@@ -18,7 +18,7 @@
   "about": {
     "bio": [
       "I'm a senior full-stack software engineer with 7 years at Replicon and Deltek shipping end-to-end features, from technical design through production launch, on a professional services automation platform used by enterprise clients.",
-      "I care about code quality, developer experience, and building systems that are resilient and maintainable. Lately I have been designing, building, and deploying my own products end to end, including PeopleCycle, a people platform for performance reviews and calibration, and Value Ledger, a stock valuation dashboard. Both are live and linked in the projects section below.",
+      "I care about code quality, developer experience, and building systems that are resilient and maintainable. Lately I have been designing, building, and deploying my own products end to end, including PeopleCycle, a people platform for performance reviews and calibration, and Mr. Market, a stock valuation dashboard. Both are live and linked in the projects section below.",
       "Bachelor's degree in Computer Science (Software Engineering) from the University of Calgary."
     ],
     "stats": [
@@ -167,7 +167,7 @@
   "projects": [
     {
       "logo": "/projects/value-ledger.svg",
-      "name": "Value Ledger",
+      "name": "Mr. Market",
       "year": "2026",
       "tagline": "Stock valuation dashboard: Buffett, Graham, and Lynch in one number",
       "description": "Enter any ticker and get a Median Intrinsic Value triangulated from three classic valuation models, with a moat scorecard, financial charts, and a sensitivity heatmap. Market data is fetched live, and an SEC EDGAR fallback pipeline rebuilds a company's financial statements from its filings whenever the primary data source is unavailable, so valuations keep working.",
