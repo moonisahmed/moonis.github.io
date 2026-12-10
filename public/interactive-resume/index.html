@@ -208,6 +208,22 @@ const CH=[[38,[0,3,7,12]],[38,[0,3,7,12]],[34,[0,4,7,12]],[36,[0,4,7,12]],
 const BAS=(()=>{ const a=[]; for(const [r] of CH) a.push(r,0,r,0, r,0,r+12,0, r,0,r,0, r,0,r+7,r+12); return a; })();
 /* quiet 16th-note arpeggio shimmer two octaves up */
 const ARP=(()=>{ const a=[]; for(const [r,o] of CH) for(let i=0;i<4;i++) a.push(r+24+o[i%4],r+24+o[(i+2)%4],r+24+o[i%4],r+31); return a; })();
+/* night-mode variant: same harmonic-minor bones, slower and darker —
+   melody drops an octave with long sustained notes, a detuned square pad swells under it,
+   bass becomes slow ominous root pulses, kick becomes a timpani thud */
+const NSTEP=0.19;
+const NMEL=[
+  62,0,0,0, 65,0,0,0, 69,0,0,0, 67,0,65,0,
+  62,0,0,0, 65,0,69,0, 67,0,65,0, 62,0,0,0,
+  58,0,0,0, 62,0,0,0, 65,0,67,0, 69,0,0,0,
+  67,0,65,0, 64,0,0,0, 65,0,0,0, 62,0,0,0,
+  74,0,72,0, 74,0,77,0, 76,0,74,0, 72,0,0,0,
+  70,0,72,0, 74,0,72,0, 70,0,69,0, 70,0,0,0,
+  69,0,0,0, 67,0,65,0, 67,0,0,0, 65,0,0,0,
+  64,0,0,0, 62,0,0,0, 62,0,64,0, 62,0,0,0
+];
+const NBAS=(()=>{ const a=[]; for(const [r] of CH) a.push(r,0,0,0, 0,0,0,0, r,0,0,0, 0,0,r+7,0); return a; })();
+const NPAD=(()=>{ const a=[]; for(const [r,o] of CH) for(let i=0;i<4;i++) a.push(r+12,r+12+o[1],r+12+o[2],r+12+o[3]); return a; })();
 let musicOn=false, musStep=0, musNext=0, musTimer=null, musicEverStarted=false;
 const mfreq=m=>440*Math.pow(2,(m-69)/12);
 let noiseBuf=null;
@@ -227,6 +243,16 @@ function hat(t,vol=0.025,dur=0.05){
 }
 function musicStep(){
   const i=musStep%MEL.length, bar=(i>>4)%8;
+  if(night){ // ── night: slow, dark, dramatic ──
+    if(NMEL[i]) chip(musNext,NMEL[i],0.5,'square',0.03);          // long sustained lead
+    if(NMEL[i]) chip(musNext,NMEL[i]-12,0.5,'triangle',0.02);     // octave-down doubling for weight
+    if(NBAS[i]) chip(musNext,NBAS[i],0.4,'triangle',0.07);        // ominous root pulses
+    if(NPAD[i]) chip(musNext,NPAD[i],0.35,'square',0.014);        // detuned swelling pad
+    if(i%8===0) chip(musNext,CH[bar][0]-12,0.25,'triangle',0.1);  // timpani thud on the downbeat
+    if(i%16===8) hat(musNext,0.02,0.15);                          // sparse distant hat
+    if(musStep>0&&musStep%128===0) hat(musNext,0.05,0.6);         // long crash on loop
+    musStep++; return;
+  }
   if(MEL[i]) chip(musNext,MEL[i],0.14,'square',0.035);
   if(BAS[i]) chip(musNext,BAS[i],0.16,'triangle',0.06);
   if(ARP[i]) chip(musNext,ARP[i],0.09,'square',0.012);
@@ -238,7 +264,10 @@ function musicStep(){
   if(musStep>0&&musStep%128===0) hat(musNext,0.07,0.4); // crash cymbal on loop
   musStep++;
 }
-function scheduleMusic(){ while(musNext<AC.currentTime+0.25){ musicStep(); musNext+=STEP; } }
+function scheduleMusic(){
+  const step=night?NSTEP:STEP;
+  while(musNext<AC.currentTime+0.25){ musicStep(); musNext+=step; }
+}
 function syncMusicBtn(){ const b=document.getElementById('btnMusic'); if(b) b.classList.toggle('off',!musicOn); }
 function startMusic(){
   try{
@@ -762,6 +791,7 @@ function toggleNight(){
   stars.visible=moon.visible=night;
   cloudMat.color.setHex(night?0x39406e:0xffffff);
   const b=document.getElementById('btnNight'); if(b){ b.classList.toggle('off',night); b.setAttribute('aria-pressed',String(!night)); }
+  if(musicOn&&AC){ musNext=AC.currentTime+0.1; } // restart the loop cleanly in the new mode/tempo
 }
 const clouds=[], cloudBoxGeo=new THREE.BoxGeometry(1,0.8,1);
 for(let x=0;x<256;x+=13+Math.random()*8){
