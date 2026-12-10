@@ -461,6 +461,45 @@ function capTexture(){
   g.fillText('M',32,27);
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
+function goombaTexture(){
+  const c=document.createElement('canvas'); c.width=c.height=64;
+  const g=c.getContext('2d');
+  // mushroom-cap brown with vertical shading + speckles
+  const grad=g.createLinearGradient(0,0,0,64);
+  grad.addColorStop(0,'#b06a2e'); grad.addColorStop(0.6,'#9c5a24'); grad.addColorStop(1,'#7a4418');
+  g.fillStyle=grad; g.fillRect(0,0,64,64);
+  g.fillStyle='rgba(60,30,8,0.35)';
+  for(let i=0;i<40;i++) g.fillRect(Math.floor(Math.random()*64),Math.floor(Math.random()*64),2,2);
+  // cream underside band
+  g.fillStyle='#e8c890'; g.fillRect(0,50,64,14);
+  g.fillStyle='rgba(120,80,30,0.4)';
+  for(let i=0;i<12;i++) g.fillRect(Math.floor(Math.random()*64),52+Math.floor(Math.random()*10),2,2);
+  // angry eyes: white + pupil + heavy slanted brows
+  g.fillStyle='#fff'; g.fillRect(12,20,14,18); g.fillRect(38,20,14,18);
+  g.fillStyle='#14100a'; g.fillRect(18,26,7,12); g.fillRect(40,26,7,12);
+  g.fillStyle='#3a2408';
+  g.save(); g.translate(19,16); g.rotate(0.45); g.fillRect(-9,-3,18,6); g.restore();  // left brow
+  g.save(); g.translate(45,16); g.rotate(-0.45); g.fillRect(-9,-3,18,6); g.restore(); // right brow
+  // frown
+  g.fillStyle='#5a3410'; g.fillRect(24,44,16,4); g.fillRect(22,42,4,4); g.fillRect(38,42,4,4);
+  const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+function grassTexture(){
+  const c=document.createElement('canvas'); c.width=c.height=64;
+  const g=c.getContext('2d');
+  g.fillStyle='#43b04a'; g.fillRect(0,0,64,64);
+  const shades=['#3a9e40','#4cc454','#57d45f','#2f8c36'];
+  for(let i=0;i<220;i++){ // grass blade speckles
+    g.fillStyle=shades[i%shades.length];
+    g.fillRect(Math.floor(Math.random()*64),Math.floor(Math.random()*64),1,2+Math.floor(Math.random()*2));
+  }
+  for(let i=0;i<14;i++){ // tiny flowers
+    g.fillStyle=['#ffd854','#ff6b6b','#ffffff'][i%3];
+    g.fillRect(Math.floor(Math.random()*62),Math.floor(Math.random()*62),2,2);
+  }
+  const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter;
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(24,3); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
 function screenTexture(){
   const c=document.createElement('canvas'); c.width=32; c.height=32;
   const g=c.getContext('2d');
@@ -470,7 +509,8 @@ function screenTexture(){
   g.fillStyle='#8eea96'; g.fillRect(3,4,4,2); g.fillRect(3,12,4,2); // bright cursor blocks
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
-const FACETEX=faceTexture(), OVERTEX=overallTexture(), CAPTEX=capTexture(), SCREENTEX=screenTexture();
+const FACETEX=faceTexture(), OVERTEX=overallTexture(), CAPTEX=capTexture(), SCREENTEX=screenTexture(),
+      GOOMBATEX=goombaTexture(), GRASSTEX=grassTexture();
 function qblock(x,y,skill=-1){
   const mesh=new THREE.Mesh(QBOX_GEO,QDEFAULT_MAT);
   mesh.position.set(x,y,0); scene.add(mesh);
@@ -648,7 +688,7 @@ function resetToStart(){
 /* ── decorations: hills, clouds, bushes, trees, mountains, mushrooms ── */
 // grass field behind the play area so background assets sit on ground, not sky
 {
-  const field=new THREE.Mesh(new THREE.BoxGeometry(340,5,42),new THREE.MeshLambertMaterial({color:0x43b04a}));
+  const field=new THREE.Mesh(new THREE.BoxGeometry(340,5,42),new THREE.MeshLambertMaterial({map:GRASSTEX}));
   field.position.set(110,-1.12,-21.5); scene.add(field); // top y=1.38, front face z=-0.5 hidden behind the brick row (no z-fighting)
 }
 const hillGeo=new THREE.SphereGeometry(1,18,10,0,Math.PI*2,0,Math.PI/2);
@@ -657,11 +697,14 @@ for(let x=-10;x<246;x+=26){
   const h=new THREE.Mesh(hillGeo,new THREE.MeshLambertMaterial({color:((x/26)%2)?0x3cbc3c:0x2e9e2e}));
   h.scale.set(r,r*0.75,r*0.4); h.position.set(x,1.4,-30); scene.add(h);
 }
-// distant hazy mountains
+// distant hazy mountains with snow caps
 const mtnMat=new THREE.MeshLambertMaterial({color:0xa8ccf0});
+const snowMat=new THREE.MeshLambertMaterial({color:0xf4f8ff});
 for(const [mx,r,h] of [[10,24,20],[65,30,26],[125,26,22],[185,32,28],[240,24,18]]){
   const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,20),mtnMat);
   m.position.set(mx,1+h/2-3,-58); scene.add(m);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(r*0.34,h*0.34,20),snowMat);
+  cap.position.set(mx,1+h-3-h*0.17,-58); scene.add(cap);
 }
 // trees
 const treeTrunkGeo=new THREE.CylinderGeometry(0.22,0.32,1.8,7);
@@ -723,18 +766,24 @@ function toggleNight(){
 const clouds=[], cloudBoxGeo=new THREE.BoxGeometry(1,0.8,1);
 for(let x=0;x<256;x+=13+Math.random()*8){
   const cl=new THREE.Group();
-  for(const [ox,oy,s] of [[0,0,1.6],[1.4,0.3,1.1],[-1.4,0.25,1.15],[0.6,0.8,0.9]]){
+  for(const [ox,oy,s] of [[0,0,1.6],[1.4,0.3,1.1],[-1.4,0.25,1.15],[0.6,0.8,0.9],[0.9,-0.2,0.8],[-0.7,0.55,0.7]]){
     const b=new THREE.Mesh(cloudBoxGeo,cloudMat); b.scale.setScalar(s); b.position.set(ox,oy,0); cl.add(b);
   }
   cl.position.set(x,12.5+Math.random()*4,-22); scene.add(cl); clouds.push(cl);
 }
 const bushGeo=new THREE.SphereGeometry(0.9,10,8,0,Math.PI*2,0,Math.PI/2);
 const bushMat=new THREE.MeshLambertMaterial({color:0x2fae2f});
+const flowerGeo=new THREE.SphereGeometry(0.09,6,6);
+const flowerMats=[0xffd854,0xff6b6b,0xffffff].map(c=>new THREE.MeshLambertMaterial({color:c}));
 for(let x=8;x<226;x+=17+Math.random()*9){
   const bush=new THREE.Group();
   for(const ox of [-0.9,0,0.9]){
     const b=new THREE.Mesh(bushGeo,bushMat);
     b.position.x=ox; bush.add(b);
+  }
+  for(let f=0;f<3;f++){ // a few flowers dotting the bush
+    const fl=new THREE.Mesh(flowerGeo,flowerMats[Math.floor(Math.random()*flowerMats.length)]);
+    fl.position.set((Math.random()-0.5)*1.8,0.55+Math.random()*0.3,0.3); bush.add(fl);
   }
   bush.position.set(x,1.5,-2.5); scene.add(bush);
 }
@@ -831,7 +880,7 @@ const grumGeos={
   foot:new THREE.BoxGeometry(0.26,0.14,0.4)
 };
 const grumMats={
-  cap:new THREE.MeshLambertMaterial({color:0x9c5a24}),
+  cap:new THREE.MeshLambertMaterial({map:GOOMBATEX}),
   spot:new THREE.MeshLambertMaterial({color:0xe8c890}),
   body:new THREE.MeshLambertMaterial({color:0xf0e0c0}),
   eye:new THREE.MeshLambertMaterial({color:0x14100a}),
