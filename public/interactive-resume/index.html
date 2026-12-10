@@ -188,14 +188,26 @@ const S_JUMP=()=>sfx([[300,.08],[520,.1]]), S_COIN=()=>sfx([[988,.06],[1319,.18]
 
 /* ══════════════ 8-bit background music ══════════════ */
 /* original chiptune loop: square lead + triangle bass + noise hats, scheduled with a lookahead clock */
-const STEP=0.15; // seconds per 16th note
-const MEL=[ // 4 bars of 16ths (C / F / Dm / G->C), 0 = rest
-  72,0,76,0, 79,0,76,0, 72,0,76,0, 79,81,84,0,
-  77,0,81,0, 84,0,81,0, 77,0,81,0, 84,86,88,0,
-  74,0,77,0, 82,0,77,0, 74,0,77,0, 82,84,86,0,
-  84,0,83,0, 81,0,79,0, 76,0,74,0, 72,0,76,0
+const STEP=0.135; // seconds per 16th note (~111 BPM — slower, heavier groove)
+/* 8 bars of 16ths in D minor: Dm Dm Bb C ‖ Dm Bb Gm A7 — harmonic-minor drama.
+   0 = rest. low descending intro, soaring high peak, chromatic walk-down to the loop */
+const MEL=[
+  74,0,0,0, 77,0,0,0, 81,0,79,77, 79,0,77,0,
+  74,0,77,0, 81,0,84,0, 83,81,79,0, 81,83,84,0,
+  82,0,86,0, 89,0,86,0, 87,86,84,82, 84,0,0,0,
+  83,0,84,0, 87,0,0,0, 84,83,84,87, 83,0,0,0,
+  86,89,93,89, 86,89,93,96, 94,93,89,0, 86,89,93,0,
+  86,89,94,89, 86,89,94,98, 96,94,89,0, 86,89,94,0,
+  84,0,87,0, 89,0,87,0, 84,81,84,87, 89,0,0,0,
+  85,0,83,0, 81,0,79,0, 81,0,83,0, 84,0,0,0
 ];
-const BAS=(()=>{ const a=[]; for(const r of [48,41,38,43]) a.push(r,0,r,0, r,0,r,0, r,0,r,0, r,0,r+7,0); return a; })();
+/* per bar: [bass root, arpeggio offsets] — minor vs major thirds per chord */
+const CH=[[38,[0,3,7,12]],[38,[0,3,7,12]],[34,[0,4,7,12]],[36,[0,4,7,12]],
+          [38,[0,3,7,12]],[34,[0,4,7,12]],[31,[0,3,7,12]],[33,[0,4,7,12]]];
+/* driving 8th-note bass: root pulses with octave lifts — momentum, not bounce */
+const BAS=(()=>{ const a=[]; for(const [r] of CH) a.push(r,0,r,0, r,0,r+12,0, r,0,r,0, r,0,r+7,r+12); return a; })();
+/* quiet 16th-note arpeggio shimmer two octaves up */
+const ARP=(()=>{ const a=[]; for(const [r,o] of CH) for(let i=0;i<4;i++) a.push(r+24+o[i%4],r+24+o[(i+2)%4],r+24+o[i%4],r+31); return a; })();
 let musicOn=false, musStep=0, musNext=0, musTimer=null, musicEverStarted=false;
 const mfreq=m=>440*Math.pow(2,(m-69)/12);
 let noiseBuf=null;
@@ -205,19 +217,25 @@ function chip(t,midi,dur,type,vol){
   g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
   o.connect(g).connect(AC.destination); o.start(t); o.stop(t+dur+0.02);
 }
-function hat(t){
+function hat(t,vol=0.025,dur=0.05){
   if(!noiseBuf){ noiseBuf=AC.createBuffer(1,Math.floor(AC.sampleRate*0.05),AC.sampleRate);
     const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
   const s=AC.createBufferSource(); s.buffer=noiseBuf;
   const f=AC.createBiquadFilter(); f.type='highpass'; f.frequency.value=6000;
-  const g=AC.createGain(); g.gain.setValueAtTime(0.025,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.05);
+  const g=AC.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
   s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t);
 }
 function musicStep(){
-  const i=musStep%MEL.length;
+  const i=musStep%MEL.length, bar=(i>>4)%8;
   if(MEL[i]) chip(musNext,MEL[i],0.14,'square',0.035);
   if(BAS[i]) chip(musNext,BAS[i],0.16,'triangle',0.06);
-  if(i%2===0) hat(musNext);
+  if(ARP[i]) chip(musNext,ARP[i],0.09,'square',0.012);
+  /* drums: kick on 1 & 3, snare on 2 & 4, hats on 8ths; crash + double kick on the B-phrase */
+  if(i%8===0||i%8===4) chip(musNext,CH[bar][0]-12,0.09,'triangle',0.09);
+  if(bar===4&&i%16===8) chip(musNext,CH[bar][0]-12,0.09,'triangle',0.09); // extra kick push
+  if(i%8===4) hat(musNext,0.05,0.09);
+  if(i%2===0) hat(musNext,i%4===0?0.03:0.018);
+  if(musStep>0&&musStep%128===0) hat(musNext,0.07,0.4); // crash cymbal on loop
   musStep++;
 }
 function scheduleMusic(){ while(musNext<AC.currentTime+0.25){ musicStep(); musNext+=STEP; } }
@@ -238,7 +256,11 @@ function toggleMusic(){ musicOn?stopMusic():startMusic(); }
 document.addEventListener('visibilitychange',()=>{
   if(!AC) return;
   if(document.hidden) AC.suspend();
-  else if(started) AC.resume();
+  else if(started){
+    AC.resume().then(()=>{ // resync the lookahead clock or it fires a burst of overdue notes
+      if(musicOn){ musNext=AC.currentTime+0.1; musStep=0; }
+    });
+  }
 });
 
 /* ══════════════ scene ══════════════ */
@@ -459,8 +481,8 @@ function brickBlock(x,y){ V(x,y,0,jitter(C.brickHi)); solid.add(key(x,y)); }
 
 /* ── coins ── */
 const coinGeo=new THREE.CylinderGeometry(0.38,0.38,0.09,14);
-const coinSideMat=new THREE.MeshLambertMaterial({color:0xc89018});
-const coinFaceMat=new THREE.MeshLambertMaterial({map:COINTEX});
+const coinSideMat=new THREE.MeshLambertMaterial({color:0xc89018,emissive:0x6a4a08,emissiveIntensity:0.5});
+const coinFaceMat=new THREE.MeshLambertMaterial({map:COINTEX,emissive:0xffffff,emissiveMap:COINTEX,emissiveIntensity:0.35});
 const coins=[], coinSpawns=[];
 function spawnCoinMesh(x,y){
   const m=new THREE.Mesh(coinGeo,[coinSideMat,coinFaceMat,coinFaceMat]); m.rotation.x=Math.PI/2;
@@ -599,6 +621,7 @@ function warpToStart(){
     flagMesh.position.y=12.6;
   }
   flashScreen(); sfx([[180,.05],[360,.05],[720,.12]]);
+  setTimeout(()=>{ location.href='https://moonisahmed.com'; },400); // let the flash play, then leave the game
 }
 function resetToStart(){
   P.x=4; P.y=2.36; P.vx=0; P.vy=0; P.grounded=false; P.dead=0; P.deadT=0; P.checkpoint=4;
@@ -721,46 +744,61 @@ const P={x:4,y:2.36,vx:0,vy:0,grounded:false,face:1,dead:0,deadT:0,checkpoint:4}
 const HW=0.38, HH=0.85;
 const player=new THREE.Group();
 const shoes=[], arms=[], gloves=[], laptops=[];
+let torsoMesh=null, headGroup=null;
 {
   const red=new THREE.MeshLambertMaterial({color:0xd81f26}),
-        blue=new THREE.MeshLambertMaterial({color:0x2244cc}),
         skin=new THREE.MeshLambertMaterial({map:FACETEX}),
         brown=new THREE.MeshLambertMaterial({color:0x5a3410}),
         denim=new THREE.MeshLambertMaterial({map:OVERTEX}),
-        capred=new THREE.MeshLambertMaterial({map:CAPTEX});
-  // torso: red shirt with blue overall bib on the front
-  const torso=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.45,0.5),red); torso.position.y=0.05; player.add(torso);
-  const bib=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.4,0.06),denim); bib.position.set(0,0.05,0.26); player.add(bib);
-  // overall buttons on the bib
+        capred=new THREE.MeshLambertMaterial({map:CAPTEX}),
+        hairMat=new THREE.MeshLambertMaterial({color:0x3a2408});
+  // ── torso: red shirt + overall bib, buttons, belt ──
+  torsoMesh=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.5,0.5),red); torsoMesh.position.y=0.1; player.add(torsoMesh);
+  const bib=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.42,0.06),denim); bib.position.set(0,0.08,0.26); player.add(bib);
   for(const s of [-1,1]){
     const btn=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.08,0.05),new THREE.MeshLambertMaterial({color:0xffd854}));
-    btn.position.set(s*0.16,0.2,0.3); player.add(btn);
+    btn.position.set(s*0.16,0.22,0.3); player.add(btn);
   }
-  const legs=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.4,0.5),denim); legs.position.y=-0.32; player.add(legs);
-  // head: face texture only on the front (+Z), plain skin elsewhere (no two-faced look)
+  const belt=new THREE.Mesh(new THREE.BoxGeometry(0.74,0.09,0.52),new THREE.MeshLambertMaterial({color:0x4a2c10}));
+  belt.position.y=-0.13; player.add(belt);
+  const buckle=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.09,0.04),new THREE.MeshLambertMaterial({color:0xffd854}));
+  buckle.position.set(0,-0.13,0.28); player.add(buckle);
+  const pelvis=new THREE.Mesh(new THREE.BoxGeometry(0.66,0.22,0.48),denim); pelvis.position.y=-0.28; player.add(pelvis);
+  // ── neck ──
+  const neck=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.12,0.2),new THREE.MeshLambertMaterial({color:0xe8b488}));
+  neck.position.y=0.41; player.add(neck);
+  // ── head group: face texture on +Z, hair/sideburns/cap on top ──
+  headGroup=new THREE.Group(); headGroup.position.y=0.68; player.add(headGroup);
   const plainSkin=new THREE.MeshLambertMaterial({color:0xf7c9a0});
   const headMats=[plainSkin,plainSkin,plainSkin,plainSkin,skin,plainSkin]; // +x,-x,+y,-y,+z(front),-z(back)
-  const head=new THREE.Mesh(new THREE.BoxGeometry(0.58,0.5,0.52),headMats); head.position.y=0.55; player.add(head);
-  // nose + moustache pop out of the face
-  const nose=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.14,0.12),new THREE.MeshLambertMaterial({color:0xe8a878}));
-  nose.position.set(0,0.5,0.3); player.add(nose);
-  const stache=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.1,0.08),new THREE.MeshLambertMaterial({color:0x3a2408}));
-  stache.position.set(0,0.4,0.3); player.add(stache);
-  const hat=new THREE.Mesh(new THREE.BoxGeometry(0.64,0.2,0.58),capred); hat.position.y=0.85; player.add(hat);
-  const brim=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.1,0.3),capred); brim.position.set(0,0.78,0.4); player.add(brim);
-  const whiteGlove=new THREE.MeshLambertMaterial({color:0xffffff}),
-        shoeGeo=new THREE.BoxGeometry(0.3,0.22,0.42),
-        armGeo=new THREE.BoxGeometry(0.18,0.4,0.18),
-        gloveGeo=new THREE.BoxGeometry(0.2,0.16,0.2),
-        eyeGeo=new THREE.BoxGeometry(0.08,0.12,0.05),
-        eyeMat=new THREE.MeshLambertMaterial({color:0x101010});
+  const head=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.54,0.54),headMats); headGroup.add(head);
+  const hairBack=new THREE.Mesh(new THREE.BoxGeometry(0.64,0.3,0.1),hairMat); hairBack.position.set(0,0.1,-0.24); headGroup.add(hairBack);
   for(const s of [-1,1]){
-    const shoe=new THREE.Mesh(shoeGeo,brown); shoe.position.set(s*0.2,-0.72,0.06); player.add(shoe); shoes.push(shoe);
-    const arm=new THREE.Mesh(armGeo,red); arm.position.set(s*0.45,-0.05,0); player.add(arm); arms.push(arm);
-    const glove=new THREE.Mesh(gloveGeo,whiteGlove);
-    glove.position.set(0,-0.23,0); arm.add(glove); gloves.push(glove);
-    const eye=new THREE.Mesh(eyeGeo,eyeMat);
-    eye.position.set(s*0.15,0.6,0.27); player.add(eye);
+    const side=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.26,0.3),hairMat);
+    side.position.set(s*0.29,0.08,-0.08); headGroup.add(side);
+  }
+  const nose=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.14,0.12),new THREE.MeshLambertMaterial({color:0xe8a878}));
+  nose.position.set(0,-0.02,0.3); headGroup.add(nose);
+  const stache=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.1,0.08),hairMat);
+  stache.position.set(0,-0.16,0.3); headGroup.add(stache);
+  const hat=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.2,0.62),capred); hat.position.y=0.34; headGroup.add(hat);
+  const brim=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.09,0.3),capred); brim.position.set(0,0.27,0.42); headGroup.add(brim);
+  // ── arms: shoulder pivots so they swing from the top ──
+  const whiteGlove=new THREE.MeshLambertMaterial({color:0xffffff}),
+        armGeo=new THREE.BoxGeometry(0.18,0.42,0.18),
+        gloveGeo=new THREE.BoxGeometry(0.2,0.16,0.2);
+  for(const s of [-1,1]){
+    const shoulder=new THREE.Group(); shoulder.position.set(s*0.45,0.28,0); player.add(shoulder);
+    const arm=new THREE.Mesh(armGeo,red); arm.position.y=-0.18; shoulder.add(arm);
+    const glove=new THREE.Mesh(gloveGeo,whiteGlove); glove.position.y=-0.42; shoulder.add(glove);
+    arms.push(shoulder); gloves.push(glove);
+  }
+  // ── legs: hip pivots with denim thigh + brown shoe ──
+  const shoeGeo=new THREE.BoxGeometry(0.3,0.2,0.44);
+  for(const s of [-1,1]){
+    const hip=new THREE.Group(); hip.position.set(s*0.19,-0.38,0); player.add(hip);
+    const thigh=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.34,0.3),denim); thigh.position.y=-0.17; hip.add(thigh);
+    const shoe=new THREE.Mesh(shoeGeo,brown); shoe.position.set(0,-0.42,0.06); hip.add(shoe); shoes.push(shoe);
   }
   // ── laptop held in the left hand (s = -1 side) ──
   const laptop=new THREE.Group();
@@ -768,7 +806,6 @@ const shoes=[], arms=[], gloves=[], laptops=[];
   const base=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.04,0.26),caseMat); laptop.add(base);
   const keysDeck=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.02,0.16),new THREE.MeshLambertMaterial({color:0x111114}));
   keysDeck.position.set(0,0.03,0.04); laptop.add(keysDeck);
-  // tiny key grid
   const keyMat=new THREE.MeshLambertMaterial({color:0x55555c});
   for(let r=0;r<3;r++) for(let cc=0;cc<6;cc++){
     const k=new THREE.Mesh(new THREE.BoxGeometry(0.035,0.015,0.035),keyMat);
@@ -777,7 +814,7 @@ const shoes=[], arms=[], gloves=[], laptops=[];
   const lid=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.24,0.03),caseMat); lid.position.set(0,0.12,-0.13); lid.rotation.x=-0.25; laptop.add(lid);
   const screen=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.18,0.01),new THREE.MeshLambertMaterial({map:SCREENTEX}));
   screen.position.set(0,0.12,-0.11); screen.rotation.x=-0.25; laptop.add(screen);
-  laptop.position.set(-0.5,-0.3,0.18); // rest in the left hand, in front
+  laptop.position.set(-0.52,-0.32,0.2); // rest in the left hand, in front
   laptop.rotation.y=0.25;
   player.add(laptop); laptops.push(laptop);
   scene.add(player);
@@ -1217,24 +1254,17 @@ function tick(now){
 
   player.position.set(P.x,P.y,0);
   player.rotation.y=P.face*Math.PI/2*0.9; // front of the model faces the direction of travel
-  player.children[0].position.y=0.05+(P.grounded&&Math.abs(P.vx)>0.5?Math.sin(t*14)*0.04:0);
-  /* feet / arms motion: walk cycle on the ground, tuck in the air */
-  {
-    const walking=P.grounded&&Math.abs(P.vx)>0.5;
-    const sw=walking?Math.sin(t*14):0;
-    // shoes alternate forward/back with a little lift; in the air both tuck up
-    shoes[0].position.z=0.06+sw*0.24; shoes[0].position.y=-0.72+Math.max(0,sw)*0.14+(P.grounded?0:0.12);
-    shoes[1].position.z=0.06-sw*0.24; shoes[1].position.y=-0.72+Math.max(0,-sw)*0.14+(P.grounded?0:0.12);
-    shoes[0].rotation.x=walking?sw*0.5:(P.grounded?0:-0.4);
-    shoes[1].rotation.x=walking?-sw*0.5:(P.grounded?0:-0.4);
-    // arms: left arm (index 0) holds the laptop steady; right arm (index 1) types on the keyboard
-    arms[0].rotation.x=walking?-sw*0.3:(P.grounded?0:0.5);
-    // right hand taps the keys while walking (fast alternating bob); rests in the air
-    const type=walking?Math.sin(t*22):0;
-    arms[1].rotation.x=walking?(-0.9+type*0.25):(P.grounded?-0.9:0.5);
-    gloves[1].position.y=-0.23+(walking?type*0.02:0);
-    gloves[1].position.z=0;
-  }
+  /* body bob + head look-around */
+  const walking=P.grounded&&Math.abs(P.vx)>0.5;
+  const sw=walking?Math.sin(t*14):0;
+  torsoMesh.position.y=0.1+(walking?Math.abs(Math.cos(t*14))*0.03:0);
+  headGroup.rotation.y=walking?0:Math.sin(t*0.7)*0.12; // idle: glance around
+  headGroup.rotation.z=walking?sw*0.04:0;
+  /* legs swing from the hip pivots; in the air both tuck up */
+  arms[0].rotation.x=walking?sw*0.55:(P.grounded?0:-0.5);   // left arm swings with the legs
+  arms[1].rotation.x=walking?(-0.9+Math.sin(t*22)*0.25):(P.grounded?-0.9:0.4); // right arm types on the laptop
+  shoes[0].parent.rotation.x=walking?-sw*0.6:(P.grounded?0:0.45);
+  shoes[1].parent.rotation.x=walking?sw*0.6:(P.grounded?0:-0.35);
 
   /* ── ? block bump anim ── */
   for(const b of qblocks.values()){
