@@ -140,17 +140,17 @@ const R = {
   email:"contact@moonisahmed.com", github:"https://github.com/moonisahmed", linkedin:"https://linkedin.com/in/moonisahmed1",
   stats:[["7 yrs","Hands-on industry experience"],["100K+","Enterprise users served"],["90%","Reduction in testing costs"]],
   work:[
-    {title:"Full Stack Software Engineer (Software Engineer III)", period:"Nov 2023 – Jan 2026", company:"Deltek (Replicon)", loc:"Calgary, AB",
-     desc:"Owned quarterly feature epics for the Polaris PSA platform end to end: technical design, implementation, QA, and feature-flagged rollout.",
-     bullets:["GraphQL APIs for resource allocation with multi-country billing rates and forecast cost optimization.","DynamoDB + Elasticsearch + Lambda/SQS time-series and search infrastructure.","AI-assisted test triage cutting pipeline failure investigation from hours to minutes.","Modernized React 16→18, Apollo Server v2→v4 behind feature flags, ahead of schedule.","Won Deltek's internal AI Hackathon (2025)."],
-     stack:["React","TypeScript","Apollo GraphQL","Node.js","PostgreSQL","DynamoDB","Elasticsearch","AWS","LaunchDarkly"]},
+    {title:"Software Developer Intern", period:"Jan 2018 – Sep 2018", company:"Employment and Social Development Canada", loc:"Calgary, AB",
+     desc:"Developed a community hub for ESDC managers using Node.js and the SharePoint REST API; daily scrums and release planning with stakeholders.",
+     bullets:[], stack:["Node.js","SharePoint","HTML/CSS/JS"]},
     {title:"Software Engineer III (Test Automation → SWE I)", period:"Jan 2019 – Nov 2023", company:"Replicon", loc:"Calgary, AB",
      desc:"Core engineer on the zero-to-one Polaris PSA product, from pre-MVP through scale.",
      bullets:["Built the integration testing framework and migrated legacy suites onto it.","Puppeteer/Selenium/WebdriverIO automation + CI dashboards cut release cycle from 5 days to 1.","BrowserStack → AWS Device Farm migration, ~90% testing cost reduction.","Championed WCAG accessibility compliance. Named Replicon MVP (Q3 2019)."],
      stack:["Jest","Puppeteer","Selenium","WebdriverIO","AWS Device Farm","S3","CI/CD"]},
-    {title:"Software Developer Intern", period:"Jan 2018 – Sep 2018", company:"Employment and Social Development Canada", loc:"Calgary, AB",
-     desc:"Developed a community hub for ESDC managers using Node.js and the SharePoint REST API; daily scrums and release planning with stakeholders.",
-     bullets:[], stack:["Node.js","SharePoint","HTML/CSS/JS"]}
+    {title:"Full Stack Software Engineer (Software Engineer III)", period:"Nov 2023 – Jan 2026", company:"Deltek (Replicon)", loc:"Calgary, AB",
+     desc:"Owned quarterly feature epics for the Polaris PSA platform end to end: technical design, implementation, QA, and feature-flagged rollout.",
+     bullets:["GraphQL APIs for resource allocation with multi-country billing rates and forecast cost optimization.","DynamoDB + Elasticsearch + Lambda/SQS time-series and search infrastructure.","AI-assisted test triage cutting pipeline failure investigation from hours to minutes.","Modernized React 16→18, Apollo Server v2→v4 behind feature flags, ahead of schedule.","Won Deltek's internal AI Hackathon (2025)."],
+     stack:["React","TypeScript","Apollo GraphQL","Node.js","PostgreSQL","DynamoDB","Elasticsearch","AWS","LaunchDarkly"]}
   ],
   skills:[
     ["Frontend",["React","TypeScript","Material UI","Webpack","WCAG Accessibility"]],
@@ -351,7 +351,8 @@ const C={groundA:0xb5502a, groundB:0x9c421f, brick:0xa04a20, brickHi:0xc26a34,
 
 function ground(x0,x1){
   for(let x=x0;x<=x1;x++){
-    V(x,0,0,jitter(C.groundA)); V(x,1,0,jitter((x%2)?C.groundA:C.groundB));
+    // uniform walkable top row like SMB's solid floor; variation lives in the fill below
+    V(x,0,0,jitter(C.groundA)); V(x,1,0,jitter(C.groundA));
     V(x,-1,0,jitter(C.groundB)); V(x,-2,0,jitter(C.groundA)); // decorative fill to screen bottom
     solid.add(key(x,0)); solid.add(key(x,1));
   }
@@ -391,13 +392,27 @@ let QUSED_MAT=null, QFLASH_MAT=null;
 function brickTexture(){
   const c=document.createElement('canvas'); c.width=c.height=32;
   const g=c.getContext('2d');
-  g.fillStyle='#ffffff'; g.fillRect(0,0,32,32);
-  g.fillStyle='#dedede';
-  for(let i=0;i<60;i++) g.fillRect(Math.floor(Math.random()*32),Math.floor(Math.random()*32),1,1);
-  g.strokeStyle='#8a8a8a'; g.lineWidth=3; g.strokeRect(1.5,1.5,29,29);
-  g.strokeStyle='#f2f2f2'; g.lineWidth=1; g.strokeRect(4.5,4.5,23,23);
-  g.fillStyle='#8a8a8a';
-  for(const [px,py] of [[6,6],[25,6],[6,25],[25,25]]) g.fillRect(px,py,2,2); // corner rivets
+  /* SMB-style block: bold dark outline, beveled face, speckle noise, corner studs.
+     drawn in grayscale so the per-instance voxel color tints the hue */
+  g.fillStyle='#e2e2e2'; g.fillRect(0,0,32,32);            // flat face
+  for(let i=0;i<80;i++){                                   // light speckle grain
+    g.fillStyle='#f4f4f4';
+    g.fillRect(4+Math.floor(Math.random()*24),4+Math.floor(Math.random()*24),1,1);
+  }
+  for(let i=0;i<80;i++){                                   // dark speckle grain
+    g.fillStyle='#bcbcbc';
+    g.fillRect(4+Math.floor(Math.random()*24),4+Math.floor(Math.random()*24),1,1);
+  }
+  // bevel: bright top/left inner edge, shadowed bottom/right — chunky 3D block look
+  g.fillStyle='#ffffff'; g.fillRect(3,3,26,2); g.fillRect(3,3,2,26);
+  g.fillStyle='#909090'; g.fillRect(3,27,26,2); g.fillRect(27,3,2,26);
+  // thick dark outline so every tile reads as an individual block
+  g.strokeStyle='#2e2e2e'; g.lineWidth=2; g.strokeRect(1,1,30,30);
+  // corner studs: dark rivet with a bright glint on its top-left
+  for(const [px,py] of [[6,6],[24,6],[6,24],[24,24]]){
+    g.fillStyle='#3a3a3a'; g.fillRect(px,py,3,3);
+    g.fillStyle='#d8d8d8'; g.fillRect(px,py,1,1);
+  }
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
 function pipeTexture(){
@@ -643,10 +658,10 @@ qblock(16,5);
 // brick / ? / brick / ? / brick row, with one ? floating above the middle brick
 brickBlock(24,5); qblock(26,5); brickBlock(28,5); qblock(30,5); brickBlock(32,5);
 qblock(28,9);
-// four pipes of increasing height — the first three carry the work-history zones
-pipe(40,3);   // Deltek
+// four pipes of increasing height — the first three carry the work-history zones (ESDC · Replicon · Deltek)
+pipe(40,3);   // ESDC
 pipe(54,4);   // Replicon
-pipe(68,5);   // ESDC
+pipe(68,5);   // Deltek
 pipe(82,6);   // bonus pipe (tallest)
 // skills ? row: five ? blocks with bricks between
 [100,104,108,112,116].forEach((x,i)=>qblock(x,5,i));
@@ -674,7 +689,7 @@ function signpost(x,text,{post=true,ly=6.8}={}){
 }
 signpost(8,'CAREER 1-1');
 const introS=label('MOONIS AHMED',{size:40}); introS.position.set(8,8.4,0); scene.add(introS);
-signpost(41,'WORK: DELTEK',{post:false,ly:6.8}); signpost(55,'WORK: REPLICON',{post:false,ly:6.8}); signpost(69,'WORK: ESDC',{post:false,ly:6.8});
+signpost(41,'WORK: ESDC',{post:false,ly:6.8}); signpost(55,'WORK: REPLICON',{post:false,ly:6.8}); signpost(69,'WORK: DELTEK',{post:false,ly:6.8});
 signpost(152,'MR. MARKET',{post:false,ly:6.6}); signpost(161,'PEOPLECYCLE',{post:false,ly:6.6}); signpost(172,'EDUCATION',{post:false,ly:6.6});
 floatLabel('★ 7 YRS EXPERIENCE',48,9.5,{color:'#ffd854'});
 floatLabel('★ PROJECTS',157,10.5,{color:'#ffd854'});
