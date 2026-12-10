@@ -94,13 +94,13 @@
     <a href="https://linkedin.com/in/moonisahmed1" target="_blank" rel="noopener noreferrer" title="LinkedIn"><svg viewBox="0 0 16 16"><path d="M0 1.15C0 .52.53 0 1.18 0h13.64C15.47 0 16 .52 16 1.15v13.7c0 .63-.53 1.15-1.18 1.15H1.18C.53 16 0 15.48 0 14.85V1.15zM4.94 13.34V6.17H2.58v7.17h2.36zM3.76 5.22c.82 0 1.49-.67 1.49-1.49S4.58 2.24 3.76 2.24s-1.49.67-1.49 1.49.67 1.49 1.49 1.49zm10.02 8.12V9.3c0-2.06-1.1-3.02-2.57-3.02-1.19 0-1.72.65-2.02 1.11V6.17H6.83c.03.66 0 7.17 0 7.17h2.36V9.42c0-.2.01-.4.07-.54.18-.44.58-.9 1.26-.9.89 0 1.24.68 1.24 1.67v3.69h2.36z"/></svg></a>
     <a href="mailto:contact@moonisahmed.com" title="Email"><svg viewBox="0 0 16 16"><path d="M1.5 3h13c.83 0 1.5.67 1.5 1.5v7c0 .83-.67 1.5-1.5 1.5h-13C.67 13 0 12.33 0 11.5v-7C0 3.67.67 3 1.5 3zm13 1.5-6.5 4L1.5 4.5v7h13v-7z"/></svg></a>
   </span>
-  <a class="name" href="https://moonisahmed.com" target="_blank" rel="noopener noreferrer">MOONIS AHMED</a><span>CAREER 1-1</span>
+  <a class="name" href="https://moonisahmed.com">MOONIS AHMED</a><span>CAREER 1-1</span>
   <span>🪙 <b id="coins">×00</b></span>
   <span>SCORE <b id="score">000000</b></span>
   <span>TIME <b id="time">400</b></span>
   <span class="sysbtns">
     <button id="btnMusic" class="off" type="button" title="Music on/off (M)" aria-label="Toggle music">♪</button>
-    <button id="btnNight" class="off" type="button" title="Night mode (N)" aria-label="Toggle night mode">☾</button>
+    <button id="btnNight" type="button" title="Night mode (N)" aria-label="Toggle night mode" aria-pressed="true">☾</button>
     <button id="btnRestart" type="button" title="Restart (R)" aria-label="Restart">↺</button>
   </span>
 </div>
@@ -592,7 +592,12 @@ let flagSlideTimer=null;
 function flashScreen(){ const f=document.getElementById('flash'); f.style.opacity=1; setTimeout(()=>f.style.opacity=0,140); }
 function warpToStart(){
   P.x=4; P.y=2.36; P.vx=0; P.vy=0; P.grounded=false; P.checkpoint=4;
-  if(cleared) banner.classList.remove('show');
+  if(cleared){ // warp after reaching the flagpole: undo the clear state
+    cleared=false; fwAcc=0; tallyBonus=0; tallyShown=0; tallyEl.textContent='';
+    banner.classList.remove('show');
+    if(flagSlideTimer){ clearInterval(flagSlideTimer); flagSlideTimer=null; }
+    flagMesh.position.y=12.6;
+  }
   flashScreen(); sfx([[180,.05],[360,.05],[720,.12]]);
 }
 function resetToStart(){
@@ -690,7 +695,7 @@ function toggleNight(){
   sun.intensity=night?0.3:1.6; sun.color.setHex(night?0x99aaff:0xfff4d6);
   stars.visible=moon.visible=night;
   cloudMat.color.setHex(night?0x39406e:0xffffff);
-  const b=document.getElementById('btnNight'); if(b) b.classList.toggle('off',!night);
+  const b=document.getElementById('btnNight'); if(b){ b.classList.toggle('off',night); b.setAttribute('aria-pressed',String(!night)); }
 }
 const clouds=[], cloudBoxGeo=new THREE.BoxGeometry(1,0.8,1);
 for(let x=0;x<256;x+=13+Math.random()*8){
@@ -941,12 +946,14 @@ addEventListener('keydown',e=>{
   if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code)) e.preventDefault();
   if(e.code==='ArrowLeft'||e.code==='KeyA') keys.left=true;
   if(e.code==='ArrowRight'||e.code==='KeyD') keys.right=true;
-  if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){ jumpBuf=0.13; keys.jump=true; }
-  if(e.code==='KeyR'){ resetToStart(); }
-  if(e.code==='KeyN'){ toggleNight(); }
-  if(e.code==='KeyM'){ toggleMusic(); }
+  if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){ if(!e.repeat){ jumpBuf=0.13; keys.jump=true; } }
+  if(e.code==='KeyR'&&!e.repeat){ resetToStart(); }
+  if(e.code==='KeyN'&&!e.repeat){ toggleNight(); }
+  if(e.code==='KeyM'&&!e.repeat){ toggleMusic(); }
   if(introT<1) introT=0.999; // any key skips the intro zoom
 });
+/* window blur (tab switch, external link): release held keys so they don't stick */
+addEventListener('blur',()=>{ keys.left=keys.right=keys.jump=false; touch.left=touch.right=touch.jump=false; });
 addEventListener('keyup',e=>{
   if(e.code==='ArrowLeft'||e.code==='KeyA') keys.left=false;
   if(e.code==='ArrowRight'||e.code==='KeyD') keys.right=false;
@@ -1102,7 +1109,7 @@ function bumpBlock(cx,cy){
   if(b && !b.used){
     b.used=true; b.bump=1;
     b.mesh.material=QFLASH_MAT;                       // light up on hit
-    setTimeout(()=>{ b.mesh.material=QUSED_MAT; },280); // then settle to used
+    setTimeout(()=>{ if(b.used) b.mesh.material=QUSED_MAT; },280); // then settle to used (skip if reset meanwhile)
     popCoin(cx,b.baseY);                               // coin pops out
     coinCount++; addScore(250); $coins.textContent='×'+String(coinCount).padStart(2,'0');
     S_BUMP(); setTimeout(S_COIN,80);
