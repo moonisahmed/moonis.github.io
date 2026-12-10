@@ -455,44 +455,72 @@ const PIPEMAT=new THREE.MeshLambertMaterial({map:PIPETEX});
 function faceTexture(){
   const c=document.createElement('canvas'); c.width=64; c.height=64;
   const g=c.getContext('2d');
-  g.fillStyle='#f7c9a0'; g.fillRect(0,0,64,64);            // skin
-  g.fillStyle='#e8b488'; g.fillRect(0,52,64,12);            // chin shadow
-  // eyes (white + pupil)
-  g.fillStyle='#fff'; g.fillRect(14,20,12,16); g.fillRect(38,20,12,16);
-  g.fillStyle='#101010'; g.fillRect(20,26,6,10); g.fillRect(38,26,6,10);
-  // eyebrow
-  g.fillStyle='#5a3410'; g.fillRect(12,14,14,4); g.fillRect(38,14,14,4);
+  g.fillStyle='#f7c9a0'; g.fillRect(0,0,64,64);              // skin
+  // ears
+  g.fillStyle='#e8b488'; g.fillRect(0,28,6,12); g.fillRect(58,28,6,12);
+  g.fillStyle='#d89f70'; g.fillRect(2,31,3,6); g.fillRect(59,31,3,6); // inner-ear shadow
+  // full beard: sideburn columns, jaw mass, upper-lip row
+  g.fillStyle='#4a2e12';
+  g.fillRect(4,26,8,30); g.fillRect(52,26,8,30);              // sideburns / cheek lines
+  g.fillRect(4,48,56,16);                                     // jaw
+  g.fillRect(12,42,40,8);                                     // moustache-to-chin bridge
+  g.fillStyle='rgba(0,0,0,0.18)';                             // beard texture noise
+  for(let i=0;i<40;i++) g.fillRect(4+Math.floor(Math.random()*56),42+Math.floor(Math.random()*22),2,2);
+  // mouth inside the beard: open smile with upper teeth
+  g.fillStyle='#33150d'; g.fillRect(24,46,16,8);
+  g.fillStyle='#fff';    g.fillRect(25,46,14,3);
+  g.fillStyle='#b0524a'; g.fillRect(27,52,10,2);              // lower-lip hint
   // nose
-  g.fillStyle='#e8a878'; g.fillRect(28,34,8,8);
-  // moustache
-  g.fillStyle='#3a2408'; g.fillRect(18,44,28,8); g.fillRect(14,46,6,6); g.fillRect(44,46,6,6);
-  // ear
-  g.fillStyle='#e8b488'; g.fillRect(0,30,6,12); g.fillRect(58,30,6,12);
+  g.fillStyle='#e8a878'; g.fillRect(28,32,8,10);
+  g.fillStyle='#d89f70'; g.fillRect(28,40,8,2);               // nostril shadow
+  // eyes inside the frames
+  g.fillStyle='#fff'; g.fillRect(13,20,13,12); g.fillRect(38,20,13,12);
+  g.fillStyle='#101010'; g.fillRect(18,24,6,8); g.fillRect(40,24,6,8);
+  g.fillStyle='#fff'; g.fillRect(18,24,2,2); g.fillRect(40,24,2,2); // glints
+  // brows above the frames
+  g.fillStyle='#3a2408'; g.fillRect(12,11,14,4); g.fillRect(38,11,14,4);
+  // rectangular glasses: two lens frames + bridge + temples to the ears
+  g.fillStyle='#1c1c22';
+  g.fillRect(11,18,17,2); g.fillRect(11,32,17,2); g.fillRect(11,18,2,16); g.fillRect(26,18,2,16);
+  g.fillRect(36,18,17,2); g.fillRect(36,32,17,2); g.fillRect(36,18,2,16); g.fillRect(51,18,2,16);
+  g.fillRect(28,21,8,3);                                      // bridge
+  g.fillRect(4,20,7,3);  g.fillRect(53,20,7,3);               // temples
+  g.fillStyle='rgba(160,220,255,0.35)';                       // lens glint
+  g.fillRect(22,20,4,3); g.fillRect(47,20,4,3);
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
-function overallTexture(){
+function jeanTexture(){
   const c=document.createElement('canvas'); c.width=64; c.height=64;
   const g=c.getContext('2d');
-  g.fillStyle='#2244cc'; g.fillRect(0,0,64,64);             // denim blue
-  g.fillStyle='#1a35a8';                                      // shading / straps
-  g.fillRect(8,0,10,64); g.fillRect(46,0,10,64);             // overall straps
-  g.fillStyle='#3558e0'; g.fillRect(0,0,64,6);               // top highlight
-  // yellow buttons
-  g.fillStyle='#ffd854'; g.fillRect(10,14,8,8); g.fillRect(46,14,8,8);
-  g.fillStyle='#b8860b'; g.fillRect(12,16,4,4); g.fillRect(48,16,4,4);
-  // pocket stitch
-  g.strokeStyle='#1a35a8'; g.lineWidth=2; g.strokeRect(20,34,24,20);
+  g.fillStyle='#6f8fd0'; g.fillRect(0,0,64,64);               // light-wash denim
+  // woven noise
+  for(let i=0;i<160;i++){
+    g.fillStyle=Math.random()<0.5?'#7d9cda':'#6382c2';
+    g.fillRect(Math.floor(Math.random()*64),Math.floor(Math.random()*64),1,1);
+  }
+  // gold double-stitch seams down the sides + fly
+  g.fillStyle='#e8d8a0';
+  for(let y=0;y<64;y+=5){ g.fillRect(5,y,2,3); g.fillRect(57,y,2,3); }
+  for(let y=0;y<26;y+=5) g.fillRect(29,y,2,3);
+  // faded knee wear
+  g.fillStyle='rgba(255,255,255,0.18)'; g.fillRect(16,36,14,10); g.fillRect(38,40,12,8);
+  // lighter cuff at the hem
+  g.fillStyle='#8faae0'; g.fillRect(0,58,64,6);
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
-function capTexture(){
+function beanieTexture(){
   const c=document.createElement('canvas'); c.width=64; c.height=64;
   const g=c.getContext('2d');
-  g.fillStyle='#d81f26'; g.fillRect(0,0,64,64);             // red cap
-  g.fillStyle='#ae1015'; g.fillRect(0,52,64,12);            // brim shadow band
-  // white circle emblem
-  g.fillStyle='#fff'; g.beginPath(); g.arc(32,26,14,0,7); g.fill();
-  g.fillStyle='#d81f26'; g.font='bold 20px monospace'; g.textAlign='center'; g.textBaseline='middle';
-  g.fillText('M',32,27);
+  g.fillStyle='#e8a020'; g.fillRect(0,0,64,64);               // mustard knit
+  g.fillStyle='#c8861a';                                       // vertical knit ribs
+  for(let x=2;x<64;x+=8) g.fillRect(x,0,3,50);
+  g.fillStyle='rgba(255,230,160,0.35)';                        // light catching the rib edges
+  for(let x=2;x<64;x+=8) g.fillRect(x+3,0,1,50);
+  g.fillStyle='#b87818'; g.fillRect(0,50,64,14);               // folded-over band
+  g.fillStyle='#9a6410';
+  for(let x=2;x<64;x+=8) g.fillRect(x,50,3,14);                // band ribs
+  g.fillStyle='#2b3a6e'; g.fillRect(24,52,16,10);              // navy label patch
+  g.fillStyle='#ffd854'; g.fillRect(27,54,3,6); g.fillRect(30,53,4,3); g.fillRect(34,54,3,6); // pixel "M"
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
 function grumCapTexture(){
@@ -556,7 +584,7 @@ function screenTexture(){
   g.fillStyle='#8eea96'; g.fillRect(3,4,4,2); g.fillRect(3,12,4,2); // bright cursor blocks
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
-const FACETEX=faceTexture(), OVERTEX=overallTexture(), CAPTEX=capTexture(), SCREENTEX=screenTexture(),
+const FACETEX=faceTexture(), JEANTEX=jeanTexture(), BEANIETEX=beanieTexture(), SCREENTEX=screenTexture(),
       GRUMCAPTEX=grumCapTexture(), GRUMFACETEX=grumFaceTexture(), GRASSTEX=grassTexture();
 function qblock(x,y,skill=-1){
   const mesh=new THREE.Mesh(QBOX_GEO,QDEFAULT_MAT);
@@ -854,59 +882,81 @@ const player=new THREE.Group();
 const shoes=[], arms=[], gloves=[], laptops=[];
 let torsoMesh=null, headGroup=null;
 {
-  const red=new THREE.MeshLambertMaterial({color:0xd81f26}),
+  const hoodie=new THREE.MeshLambertMaterial({color:0x2b3a6e}),
+        hoodieDark=new THREE.MeshLambertMaterial({color:0x222f58}),
         skin=new THREE.MeshLambertMaterial({map:FACETEX}),
-        brown=new THREE.MeshLambertMaterial({color:0x5a3410}),
-        denim=new THREE.MeshLambertMaterial({map:OVERTEX}),
-        capred=new THREE.MeshLambertMaterial({map:CAPTEX}),
-        hairMat=new THREE.MeshLambertMaterial({color:0x3a2408});
-  // ── torso: red shirt + overall bib, buttons, belt ──
-  torsoMesh=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.5,0.5),red); torsoMesh.position.y=0.1; player.add(torsoMesh);
-  const bib=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.42,0.06),denim); bib.position.set(0,0.08,0.26); player.add(bib);
+        handMat=new THREE.MeshLambertMaterial({color:0xf7c9a0}),
+        denim=new THREE.MeshLambertMaterial({map:JEANTEX}),
+        beanieMat=new THREE.MeshLambertMaterial({map:BEANIETEX}),
+        bandMat=new THREE.MeshLambertMaterial({color:0xb87818}),
+        red=new THREE.MeshLambertMaterial({color:0xd81f26}),
+        white=new THREE.MeshLambertMaterial({color:0xf5f5f0}),
+        hairMat=new THREE.MeshLambertMaterial({color:0x3a2408}),
+        beardMat=new THREE.MeshLambertMaterial({color:0x4a2e12});
+  // ── torso: navy hoodie with kangaroo pocket + drawstrings ──
+  torsoMesh=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.5,0.5),hoodie); torsoMesh.position.y=0.1; player.add(torsoMesh);
+  const pocket=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.18,0.05),hoodieDark); pocket.position.set(0,-0.04,0.26); player.add(pocket);
   for(const s of [-1,1]){
-    const btn=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.08,0.05),new THREE.MeshLambertMaterial({color:0xffd854}));
-    btn.position.set(s*0.16,0.22,0.3); player.add(btn);
+    const cord=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.18,0.03),white);
+    cord.position.set(s*0.12,0.2,0.27); player.add(cord);
   }
-  const belt=new THREE.Mesh(new THREE.BoxGeometry(0.74,0.09,0.52),new THREE.MeshLambertMaterial({color:0x4a2c10}));
-  belt.position.y=-0.13; player.add(belt);
-  const buckle=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.09,0.04),new THREE.MeshLambertMaterial({color:0xffd854}));
-  buckle.position.set(0,-0.13,0.28); player.add(buckle);
+  // ── backpack on the back, straps over the shoulders ──
+  const pack=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.42,0.22),new THREE.MeshLambertMaterial({color:0xc8622a}));
+  pack.position.set(0,0.08,-0.36); player.add(pack);
+  const flap=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.14,0.24),new THREE.MeshLambertMaterial({color:0xa84e1e}));
+  flap.position.set(0,0.24,-0.36); player.add(flap);
+  for(const s of [-1,1]){
+    const strap=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.42,0.05),new THREE.MeshLambertMaterial({color:0x8a3e16}));
+    strap.position.set(s*0.26,0.2,0.24); player.add(strap);
+  }
+  // ── hips: jeans ──
   const pelvis=new THREE.Mesh(new THREE.BoxGeometry(0.66,0.22,0.48),denim); pelvis.position.y=-0.28; player.add(pelvis);
-  // ── neck ──
+  // ── neck + bunched hoodie collar ──
   const neck=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.12,0.2),new THREE.MeshLambertMaterial({color:0xe8b488}));
   neck.position.y=0.41; player.add(neck);
-  // ── head group: face texture on +Z, hair/sideburns/cap on top ──
+  const collar=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.1,0.4),hoodieDark); collar.position.set(0,0.38,-0.04); player.add(collar);
+  // ── head group: face texture on +Z (glasses + beard), beanie on top ──
   headGroup=new THREE.Group(); headGroup.position.y=0.68; player.add(headGroup);
   const plainSkin=new THREE.MeshLambertMaterial({color:0xf7c9a0});
   const headMats=[plainSkin,plainSkin,plainSkin,plainSkin,skin,plainSkin]; // +x,-x,+y,-y,+z(front),-z(back)
   const head=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.54,0.54),headMats); headGroup.add(head);
-  const hairBack=new THREE.Mesh(new THREE.BoxGeometry(0.64,0.3,0.1),hairMat); hairBack.position.set(0,0.1,-0.24); headGroup.add(hairBack);
+  const hairBack=new THREE.Mesh(new THREE.BoxGeometry(0.64,0.26,0.1),hairMat); hairBack.position.set(0,0.12,-0.24); headGroup.add(hairBack);
   for(const s of [-1,1]){
-    const side=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.26,0.3),hairMat);
-    side.position.set(s*0.29,0.08,-0.08); headGroup.add(side);
+    const side=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.2,0.3),hairMat);
+    side.position.set(s*0.29,0.1,-0.1); headGroup.add(side);
   }
   const nose=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.14,0.12),new THREE.MeshLambertMaterial({color:0xe8a878}));
-  nose.position.set(0,-0.02,0.3); headGroup.add(nose);
-  const stache=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.1,0.08),hairMat);
-  stache.position.set(0,-0.16,0.3); headGroup.add(stache);
-  const hat=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.2,0.62),capred); hat.position.y=0.34; headGroup.add(hat);
-  const brim=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.09,0.3),capred); brim.position.set(0,0.27,0.42); headGroup.add(brim);
-  // ── arms: shoulder pivots so they swing from the top ──
-  const whiteGlove=new THREE.MeshLambertMaterial({color:0xffffff}),
-        armGeo=new THREE.BoxGeometry(0.18,0.42,0.18),
-        gloveGeo=new THREE.BoxGeometry(0.2,0.16,0.2);
+  nose.position.set(0,0.0,0.3); headGroup.add(nose);
+  // 3D beard volume: chin below the mouth + cheek wraps (texture carries the front detail)
+  const chinBeard=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.16,0.07),beardMat);
+  chinBeard.position.set(0,-0.23,0.27); headGroup.add(chinBeard);
+  for(const s of [-1,1]){
+    const cheek=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.24,0.34),beardMat);
+    cheek.position.set(s*0.3,-0.15,0.08); headGroup.add(cheek);
+  }
+  // knit beanie: crown, folded band, pom
+  const hat=new THREE.Mesh(new THREE.BoxGeometry(0.66,0.26,0.6),beanieMat); hat.position.y=0.35; headGroup.add(hat);
+  const band=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.12,0.64),bandMat); band.position.y=0.24; headGroup.add(band);
+  const pom=new THREE.Mesh(new THREE.SphereGeometry(0.1,8,6),white); pom.position.y=0.53; headGroup.add(pom);
+  // ── arms: navy hoodie sleeves with ribbed cuffs + bare hands ──
+  const armGeo=new THREE.BoxGeometry(0.18,0.42,0.18),
+        handGeo=new THREE.BoxGeometry(0.2,0.16,0.2);
   for(const s of [-1,1]){
     const shoulder=new THREE.Group(); shoulder.position.set(s*0.45,0.28,0); player.add(shoulder);
-    const arm=new THREE.Mesh(armGeo,red); arm.position.y=-0.18; shoulder.add(arm);
-    const glove=new THREE.Mesh(gloveGeo,whiteGlove); glove.position.y=-0.42; shoulder.add(glove);
+    const arm=new THREE.Mesh(armGeo,hoodie); arm.position.y=-0.18; shoulder.add(arm);
+    const cuff=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.06,0.2),hoodieDark); cuff.position.y=-0.37; shoulder.add(cuff);
+    const glove=new THREE.Mesh(handGeo,handMat); glove.position.y=-0.46; shoulder.add(glove);
     arms.push(shoulder); gloves.push(glove);
   }
-  // ── legs: hip pivots with denim thigh + brown shoe ──
-  const shoeGeo=new THREE.BoxGeometry(0.3,0.2,0.44);
+  // ── legs: hip pivots with jeans + red sneakers (white sole + lace) ──
   for(const s of [-1,1]){
     const hip=new THREE.Group(); hip.position.set(s*0.19,-0.38,0); player.add(hip);
     const thigh=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.34,0.3),denim); thigh.position.y=-0.17; hip.add(thigh);
-    const shoe=new THREE.Mesh(shoeGeo,brown); shoe.position.set(0,-0.42,0.06); hip.add(shoe); shoes.push(shoe);
+    const foot=new THREE.Group(); foot.position.set(0,-0.42,0.06); hip.add(foot);
+    const shoe=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.15,0.4),red); shoe.position.y=0.02; foot.add(shoe);
+    const sole=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.07,0.44),white); sole.position.y=-0.09; foot.add(sole);
+    const lace=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.04,0.1),white); lace.position.set(0,0.1,0.08); foot.add(lace);
+    shoes.push(foot);
   }
   // ── laptop held in the left hand (s = -1 side) ──
   const laptop=new THREE.Group();
