@@ -708,6 +708,14 @@ cflagMesh.position.set(217.6,13.4,0); scene.add(cflagMesh);
   V(210,10,0,0x9c421f); V(224,10,0,0x9c421f);
   for(let x=216;x<=218;x++) for(let y=8;y<=10;y++) V(x,y,0,jitter(((x+y)%2)?0xb5502a:0x9c421f)); // keep
   V(216,11,0,0x9c421f); V(218,11,0,0x9c421f);                     // keep crenellations
+  // hanging banners with the flag logo flanking the gate
+  const bnGeo=new THREE.PlaneGeometry(0.7,1.5);
+  const bnMat=new THREE.MeshLambertMaterial({map:FLAGTEX,side:THREE.DoubleSide});
+  const rodMat=new THREE.MeshLambertMaterial({color:0x4a2c10});
+  for(const bx of [215.4,218.6]){
+    const bn=new THREE.Mesh(bnGeo,bnMat); bn.position.set(bx,5.4,0.53); scene.add(bn);
+    const rod=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.06,0.06),rodMat); rod.position.set(bx,6.2,0.53); scene.add(rod);
+  }
   const doorBack=new THREE.Mesh(new THREE.BoxGeometry(1.4,3.6,0.2),new THREE.MeshBasicMaterial({color:dark}));
   doorBack.position.set(217,3.6,-0.45); scene.add(doorBack);
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,2.6,8),new THREE.MeshLambertMaterial({color:0xdddddd}));
@@ -777,37 +785,72 @@ function resetToStart(){
   const field=new THREE.Mesh(new THREE.BoxGeometry(340,5,42),new THREE.MeshLambertMaterial({map:GRASSTEX}));
   field.position.set(110,-1.12,-21.5); scene.add(field); // top y=1.38, front face z=-0.5 hidden behind the brick row (no z-fighting)
 }
+// rolling hills with grass detail (clone so the repeat density suits the dome UVs)
 const hillGeo=new THREE.SphereGeometry(1,18,10,0,Math.PI*2,0,Math.PI/2);
+const hillTex=GRASSTEX.clone(); hillTex.repeat.set(3,1); hillTex.needsUpdate=true;
 for(let x=-10;x<246;x+=26){
   const r=(x/26)%2?9:6;
-  const h=new THREE.Mesh(hillGeo,new THREE.MeshLambertMaterial({color:((x/26)%2)?0x3cbc3c:0x2e9e2e}));
+  const h=new THREE.Mesh(hillGeo,new THREE.MeshLambertMaterial({color:((x/26)%2)?0x3cbc3c:0x2e9e2e,map:hillTex}));
   h.scale.set(r,r*0.75,r*0.4); h.position.set(x,1.4,-30); scene.add(h);
 }
-// distant hazy mountains with snow caps
-const mtnMat=new THREE.MeshLambertMaterial({color:0xa8ccf0});
+// distant hazy mountains with snow caps and rocky ridge streaks
+function mountainTexture(){
+  const c=document.createElement('canvas'); c.width=64; c.height=64;
+  const g=c.getContext('2d');
+  g.fillStyle='#a8ccf0'; g.fillRect(0,0,64,64);
+  for(let i=0;i<26;i++){ // shadowed ridgelines running down the slope
+    g.fillStyle='rgba(110,145,200,0.45)';
+    g.fillRect(Math.floor(Math.random()*64),Math.floor(Math.random()*36),2,12+Math.floor(Math.random()*22));
+  }
+  for(let i=0;i<20;i++){ // sunlit ridges
+    g.fillStyle='rgba(240,248,255,0.6)';
+    g.fillRect(Math.floor(Math.random()*64),Math.floor(Math.random()*36),1,8+Math.floor(Math.random()*18));
+  }
+  const t=new THREE.CanvasTexture(c); t.wrapS=THREE.RepeatWrapping; t.repeat.set(3,1); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const mtnMat=new THREE.MeshLambertMaterial({map:mountainTexture()});
 const snowMat=new THREE.MeshLambertMaterial({color:0xf4f8ff});
 for(const [mx,r,h] of [[10,24,20],[65,30,26],[125,26,22],[185,32,28],[240,24,18]]){
   const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,20),mtnMat);
   m.position.set(mx,1+h/2-3,-58); scene.add(m);
   const cap=new THREE.Mesh(new THREE.ConeGeometry(r*0.34,h*0.34,20),snowMat);
   cap.position.set(mx,1+h-3-h*0.17,-58); scene.add(cap);
+  // secondary foothill peak so the silhouette isn't a single cone
+  const px=mx+r*0.75;
+  const m2=new THREE.Mesh(new THREE.ConeGeometry(r*0.55,h*0.6,16),mtnMat);
+  m2.position.set(px,1+h*0.3-3,-58); scene.add(m2);
+  const cap2=new THREE.Mesh(new THREE.ConeGeometry(r*0.2,h*0.22,16),snowMat);
+  cap2.position.set(px,1+h*0.6-3-h*0.11,-58); scene.add(cap2);
 }
 // trees
 const treeTrunkGeo=new THREE.CylinderGeometry(0.22,0.32,1.8,7);
 const treeSphereGeo=new THREE.SphereGeometry(1,10,8);
 const treeTrunkMat=new THREE.MeshLambertMaterial({color:0x7a4a20});
 const treeGreenMats=[0x2fae2f,0x37c437,0x26992a,0x45d445].map(c=>new THREE.MeshLambertMaterial({color:c}));
-function tree(x,z,s){
+const treeAutumnMats=[0xd88620,0xc85a18,0xe8a820].map(c=>new THREE.MeshLambertMaterial({color:c}));
+const appleGeo=new THREE.SphereGeometry(0.11,6,6);
+const appleMat=new THREE.MeshLambertMaterial({color:0xd81f26});
+function tree(x,z,s,autumn){
   const trunk=new THREE.Mesh(treeTrunkGeo,treeTrunkMat);
   trunk.scale.set(s,s,s); trunk.position.set(x,1.5+0.9*s,z); scene.add(trunk);
-  const m=treeGreenMats[Math.floor(Math.random()*treeGreenMats.length)];
-  for(const [ox,oy,r] of [[0,2.4,1.15],[-0.75,1.9,0.8],[0.75,2.0,0.85],[0,1.7,0.7]]){
+  const mats=autumn?treeAutumnMats:treeGreenMats;
+  const m=mats[Math.floor(Math.random()*mats.length)];
+  const blobs=[[0,2.4,1.15],[-0.75,1.9,0.8],[0.75,2.0,0.85],[0,1.7,0.7]];
+  for(const [ox,oy,r] of blobs){
     const b=new THREE.Mesh(treeSphereGeo,m);
     b.scale.setScalar(r*s); b.position.set(x+ox*s,1.5+oy*s,z); scene.add(b);
   }
+  if(!autumn&&Math.random()<0.4){ // apple tree: a few red fruits dotting the canopy
+    for(let i=0;i<3;i++){
+      const b=blobs[Math.floor(Math.random()*blobs.length)];
+      const a=new THREE.Mesh(appleGeo,appleMat);
+      a.position.set(x+(b[0]+(Math.random()-.5)*0.8)*s, 1.5+(b[1]+(Math.random()-.5)*0.7)*s, z+b[2]*s*0.85);
+      scene.add(a);
+    }
+  }
 }
-for(let x=-6;x<248;x+=8+Math.random()*6) tree(x,-5-Math.random()*4,0.8+Math.random()*0.8);
-for(let x=-12;x<258;x+=11+Math.random()*8) tree(x,-12-Math.random()*7,0.7+Math.random()*0.6); // back row
+for(let x=-6;x<248;x+=8+Math.random()*6) tree(x,-5-Math.random()*4,0.8+Math.random()*0.8,Math.random()<0.25);
+for(let x=-12;x<258;x+=11+Math.random()*8) tree(x,-12-Math.random()*7,0.7+Math.random()*0.6,Math.random()<0.25); // back row
 // mushrooms
 const mushStemGeo=new THREE.CylinderGeometry(0.2,0.27,0.55,10);
 const mushCapGeo=new THREE.SphereGeometry(0.5,12,8,0,Math.PI*2,0,Math.PI/2);
@@ -828,6 +871,17 @@ function mushroom(x,z){
   g.position.set(x,1.5,z); scene.add(g);
 }
 [18,52,95,138,178,214].forEach(x=>mushroom(x,-1.8-Math.random()*1.5));
+// weathered rocks and pebbles scattered across the field
+const rockMat=new THREE.MeshLambertMaterial({color:0x9a9a90});
+const rockGeo=new THREE.DodecahedronGeometry(0.32,0);
+for(let i=0;i<16;i++){
+  const rock=new THREE.Mesh(rockGeo,rockMat);
+  const s=0.4+Math.random()*0.9;
+  rock.scale.set(s,s*0.65,s*(0.8+Math.random()*0.4));
+  rock.position.set(-8+Math.random()*252,1.42,-1-Math.random()*3.5);
+  rock.rotation.set(Math.random()*0.4,Math.random()*6,Math.random()*0.4);
+  scene.add(rock);
+}
 // stars + moon (night mode)
 const starGeo=new THREE.BufferGeometry();
 const starPos=new Float32Array(500*3);
@@ -835,10 +889,41 @@ for(let i=0;i<500;i++) starPos.set([(Math.random()-.5)*100, 16+Math.random()*36,
 starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));
 const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:0.5,sizeAttenuation:true}));
 stars.visible=false; scene.add(stars);
-const moon=new THREE.Mesh(new THREE.CircleGeometry(2.4,24),new THREE.MeshBasicMaterial({color:0xf7f3d0}));
+const moonTex=(()=>{ // pale moon with craters
+  const c=document.createElement('canvas'); c.width=c.height=64;
+  const g=c.getContext('2d');
+  g.fillStyle='#f7f3d0'; g.fillRect(0,0,64,64);
+  g.fillStyle='#e4debc';
+  for(const [cx,cy,r] of [[20,22,6],[42,17,4],[30,44,7],[47,38,3],[14,45,3]]){ g.beginPath(); g.arc(cx,cy,r,0,7); g.fill(); }
+  g.fillStyle='rgba(255,255,255,0.6)'; g.beginPath(); g.arc(23,19,2,0,7); g.fill(); // crater rim highlight
+  const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
+})();
+const moon=new THREE.Mesh(new THREE.CircleGeometry(2.4,24),new THREE.MeshBasicMaterial({map:moonTex}));
 moon.position.set(17,19,-48); moon.visible=false; scene.add(moon);
+// sun with a soft glow halo (day mode, opposite side of the sky from the moon)
+const sunGroup=new THREE.Group();
+const sunGlow=new THREE.Mesh(new THREE.CircleGeometry(4,24),new THREE.MeshBasicMaterial({color:0xffe89a,transparent:true,opacity:0.45}));
+sunGlow.position.z=-0.1;
+const sunDisc=new THREE.Mesh(new THREE.CircleGeometry(2.7,24),new THREE.MeshBasicMaterial({color:0xffd854}));
+sunGroup.add(sunGlow,sunDisc);
+sunGroup.position.set(-14,20,-48); scene.add(sunGroup);
+// birds: little flapping V-shapes gliding across the sky
+const birdMat=new THREE.MeshBasicMaterial({color:0x2a2a35});
+const wingGeo=new THREE.BoxGeometry(0.5,0.06,0.14); wingGeo.translate(0.25,0,0); // pivot at the shoulder
+const birds=[];
+for(let i=0;i<5;i++){
+  const g=new THREE.Group();
+  const wl=new THREE.Mesh(wingGeo,birdMat); wl.scale.x=-1; wl.position.x=-0.05; g.add(wl);
+  const wr=new THREE.Mesh(wingGeo,birdMat); wr.position.x=0.05; g.add(wr);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.1,0.22),birdMat); g.add(body);
+  g.scale.setScalar(0.7+Math.random()*0.5);
+  g.position.set(Math.random()*260-10,14+Math.random()*7,-18-Math.random()*8);
+  scene.add(g);
+  birds.push({g,wl,wr,ph:Math.random()*6,spd:2+Math.random()*1.5});
+}
 let night=false;
 const cloudMat=new THREE.MeshBasicMaterial({color:0xffffff});
+const cloudShadeMat=new THREE.MeshBasicMaterial({color:0xdde6f5});
 function toggleNight(){
   night=!night;
   const bg=night?0x0a0e2e:0x5c94fc;
@@ -846,7 +931,10 @@ function toggleNight(){
   hemi.intensity=night?0.45:1.0;
   sun.intensity=night?0.3:1.6; sun.color.setHex(night?0x99aaff:0xfff4d6);
   stars.visible=moon.visible=night;
+  sunGroup.visible=!night;
+  for(const bd of birds) bd.g.visible=!night;
   cloudMat.color.setHex(night?0x39406e:0xffffff);
+  cloudShadeMat.color.setHex(night?0x2c3258:0xdde6f5);
   const b=document.getElementById('btnNight'); if(b){ b.classList.toggle('off',night); b.setAttribute('aria-pressed',String(!night)); }
   if(musicOn&&AC){ musNext=AC.currentTime+0.1; } // restart the loop cleanly in the new mode/tempo
 }
@@ -854,7 +942,8 @@ const clouds=[], cloudBoxGeo=new THREE.BoxGeometry(1,0.8,1);
 for(let x=0;x<256;x+=13+Math.random()*8){
   const cl=new THREE.Group();
   for(const [ox,oy,s] of [[0,0,1.6],[1.4,0.3,1.1],[-1.4,0.25,1.15],[0.6,0.8,0.9],[0.9,-0.2,0.8],[-0.7,0.55,0.7]]){
-    const b=new THREE.Mesh(cloudBoxGeo,cloudMat); b.scale.setScalar(s); b.position.set(ox,oy,0); cl.add(b);
+    const b=new THREE.Mesh(cloudBoxGeo,oy<0?cloudShadeMat:cloudMat); // shaded underside
+    b.scale.setScalar(s); b.position.set(ox,oy,0); cl.add(b);
   }
   cl.position.set(x,12.5+Math.random()*4,-22); scene.add(cl); clouds.push(cl);
 }
@@ -862,16 +951,24 @@ const bushGeo=new THREE.SphereGeometry(0.9,10,8,0,Math.PI*2,0,Math.PI/2);
 const bushMat=new THREE.MeshLambertMaterial({color:0x2fae2f});
 const flowerGeo=new THREE.SphereGeometry(0.09,6,6);
 const flowerMats=[0xffd854,0xff6b6b,0xffffff].map(c=>new THREE.MeshLambertMaterial({color:c}));
+const berryMat=new THREE.MeshLambertMaterial({color:0xc82828});
 for(let x=8;x<226;x+=17+Math.random()*9){
   const bush=new THREE.Group();
   for(const ox of [-0.9,0,0.9]){
     const b=new THREE.Mesh(bushGeo,bushMat);
-    b.position.x=ox; bush.add(b);
+    b.position.x=ox; b.scale.setScalar(0.85+Math.random()*0.3); bush.add(b); // lumpy, uneven domes
   }
   for(let f=0;f<3;f++){ // a few flowers dotting the bush
     const fl=new THREE.Mesh(flowerGeo,flowerMats[Math.floor(Math.random()*flowerMats.length)]);
     fl.position.set((Math.random()-0.5)*1.8,0.55+Math.random()*0.3,0.3); bush.add(fl);
   }
+  if(Math.random()<0.5){ // half the bushes carry berries
+    for(let i=0;i<4;i++){
+      const berry=new THREE.Mesh(flowerGeo,berryMat);
+      berry.position.set((Math.random()-0.5)*2,0.45+Math.random()*0.35,0.35); bush.add(berry);
+    }
+  }
+  bush.scale.setScalar(0.75+Math.random()*0.5); // size variety along the row
   bush.position.set(x,1.5,-2.5); scene.add(bush);
 }
 
@@ -1491,7 +1588,14 @@ function tick(now){
     camera.position.set(camX,9,24);
     camera.lookAt(camX+P.face*1.5,9,0);
   }
-  stars.position.x=camX; moon.position.x=camX+17;
+  stars.position.x=camX; moon.position.x=camX+17; sunGroup.position.x=camX-17;
+  /* birds glide across the sky, wings flapping; wrap around ahead of the camera */
+  for(const bd of birds){
+    bd.g.position.x-=bd.spd*dt;
+    if(bd.g.position.x<camX-40){ bd.g.position.x=camX+42; bd.g.position.y=14+Math.random()*7; }
+    const flap=Math.sin(t*9+bd.ph)*0.55;
+    bd.wl.rotation.z=-flap; bd.wr.rotation.z=flap;
+  }
 
   if(started) updateZone();
   renderer.render(scene,camera);
