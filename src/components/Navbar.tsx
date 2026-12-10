@@ -61,7 +61,7 @@ export function Navbar({ name }: NavbarProps) {
   return (
     <nav ref={navRef} className="nav" aria-label="Main navigation">
       <div className="nav-inner">
-        <a href="/interactive-resume" className="nav-name">
+        <a href="/interactive-resume" className="nav-name" title="Psst... there is a secret hidden behind this">
           <span className="sr-only">Open the interactive resume - </span>
           <img className="nav-logo" src="/favicon.svg" alt="" aria-hidden="true" width={26} height={26} />
           {name}

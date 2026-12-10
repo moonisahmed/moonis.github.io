@@ -173,6 +173,7 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
+  position: relative;
 }
 
 .nav-logo {
@@ -191,6 +192,44 @@ img {
 .nav-name:hover {
   color: var(--muted);
 }
+
+/* Secret hint: every few seconds the logo hops on its own and pops a
+   gold coin, teasing the hidden interactive resume behind the name. */
+.nav-logo {
+  animation: nav-logo-hop 4.5s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+@keyframes nav-logo-hop {
+  0%, 80%, 100% { transform: translateY(0) scale(1, 1); }
+  84% { transform: translateY(0) scale(1.12, 0.82); }
+  90% { transform: translateY(-9px) scale(0.94, 1.1); }
+  95% { transform: translateY(0) scale(1.08, 0.9); }
+  97.5% { transform: translateY(-3px) scale(1, 1); }
+}
+
+.nav-name::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe98a, #f5b921 55%, #c47f0a);
+  box-shadow: inset 0 0 0 1.5px #c47f0a, 0 0 6px rgba(245, 185, 33, 0.8);
+  opacity: 0;
+  pointer-events: none;
+  animation: nav-coin-pop 4.5s ease-in-out infinite;
+}
+
+@keyframes nav-coin-pop {
+  0%, 87%, 100% { opacity: 0; transform: translateY(0) scaleX(1); }
+  91% { opacity: 1; transform: translateY(-6px) scaleX(1); }
+  95% { opacity: 1; transform: translateY(-10px) scaleX(0.25); }
+  98% { opacity: 0; transform: translateY(-13px) scaleX(1); }
+}
+
 
 .nav-name:focus-visible {
   outline: 2px solid var(--focus-ring);
