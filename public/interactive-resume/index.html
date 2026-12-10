@@ -495,27 +495,40 @@ function capTexture(){
   g.fillText('M',32,27);
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
-function goombaTexture(){
+function grumCapTexture(){
   const c=document.createElement('canvas'); c.width=c.height=64;
   const g=c.getContext('2d');
-  // mushroom-cap brown with vertical shading + speckles
+  // rich brown mushroom dome: vertical shading + speckles + sun-kissed top + cream rim
   const grad=g.createLinearGradient(0,0,0,64);
-  grad.addColorStop(0,'#b06a2e'); grad.addColorStop(0.6,'#9c5a24'); grad.addColorStop(1,'#7a4418');
+  grad.addColorStop(0,'#c07434'); grad.addColorStop(0.55,'#9c5a24'); grad.addColorStop(1,'#7a4418');
   g.fillStyle=grad; g.fillRect(0,0,64,64);
-  g.fillStyle='rgba(60,30,8,0.35)';
-  for(let i=0;i<40;i++) g.fillRect(Math.floor(Math.random()*64),Math.floor(Math.random()*64),2,2);
-  // cream underside band
-  g.fillStyle='#e8c890'; g.fillRect(0,50,64,14);
-  g.fillStyle='rgba(120,80,30,0.4)';
-  for(let i=0;i<12;i++) g.fillRect(Math.floor(Math.random()*64),52+Math.floor(Math.random()*10),2,2);
-  // angry eyes: white + pupil + heavy slanted brows
-  g.fillStyle='#fff'; g.fillRect(12,20,14,18); g.fillRect(38,20,14,18);
-  g.fillStyle='#14100a'; g.fillRect(18,26,7,12); g.fillRect(40,26,7,12);
+  g.fillStyle='rgba(60,30,8,0.3)';                                       // dark speckles on the dome
+  for(let i=0;i<50;i++) g.fillRect(Math.floor(Math.random()*64),Math.floor(Math.random()*46),2,2);
+  g.fillStyle='rgba(255,220,160,0.25)';                                  // light catching the crown
+  for(let i=0;i<30;i++) g.fillRect(Math.floor(Math.random()*64),Math.floor(Math.random()*10),2,1);
+  g.fillStyle='#e8c890'; g.fillRect(0,52,64,12);                         // cream underside rim
+  g.fillStyle='rgba(120,80,30,0.35)';
+  for(let i=0;i<12;i++) g.fillRect(Math.floor(Math.random()*64),54+Math.floor(Math.random()*8),2,2);
+  const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+function grumFaceTexture(){
+  const c=document.createElement('canvas'); c.width=c.height=64;
+  const g=c.getContext('2d');
+  // cream face with heavy shading under the chin
+  g.fillStyle='#f0e0c0'; g.fillRect(0,0,64,64);
+  g.fillStyle='#e2cea8'; g.fillRect(0,54,64,10);
+  // big white eyes, pupils peering forward
+  g.fillStyle='#fff'; g.fillRect(10,16,16,20); g.fillRect(38,16,16,20);
+  g.fillStyle='#14100a'; g.fillRect(16,24,8,12); g.fillRect(40,24,8,12);
+  g.fillStyle='#fff'; g.fillRect(16,24,3,3); g.fillRect(40,24,3,3);      // glints
+  // heavy stepped brows slanting down toward the nose — pure grump
   g.fillStyle='#3a2408';
-  g.save(); g.translate(19,16); g.rotate(0.45); g.fillRect(-9,-3,18,6); g.restore();  // left brow
-  g.save(); g.translate(45,16); g.rotate(-0.45); g.fillRect(-9,-3,18,6); g.restore(); // right brow
-  // frown
-  g.fillStyle='#5a3410'; g.fillRect(24,44,16,4); g.fillRect(22,42,4,4); g.fillRect(38,42,4,4);
+  g.fillRect(8,12,10,4);  g.fillRect(18,16,10,4);                        // left brow
+  g.fillRect(46,12,10,4); g.fillRect(36,16,10,4);                        // right brow (mirrored)
+  // roaring mouth: dark maw, jagged white teeth, tongue
+  g.fillStyle='#4a2c10'; g.fillRect(18,42,28,12);
+  g.fillStyle='#fff'; g.fillRect(20,42,6,4); g.fillRect(30,42,6,4); g.fillRect(38,42,6,4);
+  g.fillStyle='#b0524a'; g.fillRect(26,50,12,4);
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
 function grassTexture(){
@@ -544,7 +557,7 @@ function screenTexture(){
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
 const FACETEX=faceTexture(), OVERTEX=overallTexture(), CAPTEX=capTexture(), SCREENTEX=screenTexture(),
-      GOOMBATEX=goombaTexture(), GRASSTEX=grassTexture();
+      GRUMCAPTEX=grumCapTexture(), GRUMFACETEX=grumFaceTexture(), GRASSTEX=grassTexture();
 function qblock(x,y,skill=-1){
   const mesh=new THREE.Mesh(QBOX_GEO,QDEFAULT_MAT);
   mesh.position.set(x,y,0); scene.add(mesh);
@@ -919,38 +932,36 @@ let torsoMesh=null, headGroup=null;
 const EHW=0.36, EHH=0.55; // enemy half extents
 const grumGeos={
   cap:new THREE.SphereGeometry(0.56,12,8,0,Math.PI*2,0,Math.PI/2),
-  spot:new THREE.BoxGeometry(0.14,0.06,0.14),
+  spot:new THREE.BoxGeometry(0.15,0.07,0.15),
   body:new THREE.BoxGeometry(0.62,0.5,0.5),
-  eye:new THREE.BoxGeometry(0.09,0.13,0.04),
-  brow:new THREE.BoxGeometry(0.2,0.05,0.04),
   foot:new THREE.BoxGeometry(0.26,0.14,0.4)
 };
 const grumMats={
-  cap:new THREE.MeshLambertMaterial({map:GOOMBATEX}),
+  cap:new THREE.MeshLambertMaterial({map:GRUMCAPTEX}),
   spot:new THREE.MeshLambertMaterial({color:0xe8c890}),
-  body:new THREE.MeshLambertMaterial({color:0xf0e0c0}),
-  eye:new THREE.MeshLambertMaterial({color:0x14100a}),
-  brow:new THREE.MeshLambertMaterial({color:0x5a3410})
+  plain:new THREE.MeshLambertMaterial({color:0xf0e0c0}),
+  face:new THREE.MeshLambertMaterial({map:GRUMFACETEX}),
+  back:new THREE.MeshLambertMaterial({color:0xe4d2b0}),
+  foot:new THREE.MeshLambertMaterial({color:0x3a2408})
 };
 function makeGrumbler(){
   const g=new THREE.Group();
+  // mushroom dome, slightly wider than tall
   const cap=new THREE.Mesh(grumGeos.cap,grumMats.cap);
-  cap.scale.set(1,0.72,0.9); cap.position.y=0.18; g.add(cap);
-  for(const [sx,sy] of [[-0.25,0.48],[0.22,0.53],[0,0.4]]){
+  cap.scale.set(1.08,0.8,0.98); cap.position.y=0.14; g.add(cap);
+  // cream spots scattered all the way around the dome (on its ellipsoid surface)
+  for(const [th,ph] of [[0.4,0.95],[-0.7,1.05],[1.9,0.8],[3.0,1.0],[4.4,0.85],[2.5,0.55]]){
     const s=new THREE.Mesh(grumGeos.spot,grumMats.spot);
-    s.position.set(sx,sy,0.38); g.add(s);
+    s.position.set(Math.cos(th)*Math.sin(ph)*0.61, 0.14+Math.cos(ph)*0.45, Math.sin(th)*Math.sin(ph)*0.55);
+    g.add(s);
   }
-  const body=new THREE.Mesh(grumGeos.body,grumMats.body);
+  // body: face texture on the front (+z), shaded back, plain sides
+  const body=new THREE.Mesh(grumGeos.body,
+      [grumMats.plain,grumMats.plain,grumMats.plain,grumMats.plain,grumMats.face,grumMats.back]);
   body.position.y=-0.12; g.add(body);
-  for(const s of [-1,1]){
-    const e=new THREE.Mesh(grumGeos.eye,grumMats.eye);
-    e.position.set(s*0.15,0.02,0.26); g.add(e);
-    const brow=new THREE.Mesh(grumGeos.brow,grumMats.brow);
-    brow.position.set(s*0.15,0.14,0.26); brow.rotation.z=-s*0.5; g.add(brow);
-  }
   const feet=[];
   for(const s of [-1,1]){
-    const f=new THREE.Mesh(grumGeos.foot,grumMats.brow);
+    const f=new THREE.Mesh(grumGeos.foot,grumMats.foot);
     f.position.set(s*0.18,-0.44,0.03); g.add(f); feet.push(f);
   }
   g.userData.feet=feet;
@@ -978,8 +989,10 @@ function updateEnemies(dt,t){
       continue;
     }
     if(Math.abs(e.x-P.x)>45){ e.mesh.position.set(e.x,e.y+0.04,0); continue; } // sleep when far away
-    /* horizontal patrol: turn at walls, ledges and the ends of the patrol range */
-    const nx=e.x+e.dir*1.7*dt;
+    /* horizontal patrol: turn at walls, ledges and the ends of the patrol range.
+       speeds up when the player gets close — the Grumbler notices you */
+    const spd=Math.abs(P.x-e.x)<8?2.6:1.7;
+    const nx=e.x+e.dir*spd*dt;
     const aheadX=Math.round(nx+e.dir*0.85);
     const belowCy=Math.round(e.y-EHH-0.5);
     if(isSolid(aheadX,belowCy+1)) e.dir*=-1;                    // wall ahead
@@ -998,11 +1011,12 @@ function updateEnemies(dt,t){
         if(isSolid(cx,cy)&&prevFeet>=cy+0.5-0.01){ e.y=cy+0.5+EHH; e.vy=0; e.grounded=true; break; }
     }
     if(e.y<-8){ scene.remove(e.mesh); enemies.splice(i,1); continue; }
-    /* walk-cycle shuffle + facing */
-    e.mesh.position.set(e.x,e.y+0.04,0);
+    /* walk cycle: shuffling feet, waddle tilt and a stomp-bounce — quicker when riled up */
+    const w=Math.sin(t*(spd>2?16:10)+e.ph), feet=e.mesh.userData.feet;
+    e.mesh.position.set(e.x,e.y+0.04+Math.abs(w)*0.05,0);
     e.mesh.rotation.y=e.dir*Math.PI/2;
-    const w=Math.sin(t*10+e.ph), feet=e.mesh.userData.feet;
-    feet[0].position.z=0.03+w*0.1; feet[1].position.z=0.03-w*0.1;
+    e.mesh.rotation.z=w*0.07;
+    feet[0].position.z=0.03+w*0.12; feet[1].position.z=0.03-w*0.12;
     /* player contact: stomp from above squashes it, anything else is fatal */
     if(!P.dead&&Math.abs(P.x-e.x)<0.72&&Math.abs(P.y-e.y)<1.3){
       if(P.vy<0&&(P.y-HH)>=e.y-0.15){
