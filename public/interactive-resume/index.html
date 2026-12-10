@@ -327,17 +327,21 @@ try{ await Promise.race([document.fonts.load('16px "Press Start 2P"'), new Promi
 const GRAV=44, JUMP=22, SPEED=8;
 
 /* ══════════════ voxel batcher (static world) ══════════════ */
-const vox=[]; // {x,y,z,c}
-function V(x,y,z,c){ vox.push({x,y,z,c:(c&&c.isColor)?c:new THREE.Color(c)}); }
-function jitter(c){ const col=new THREE.Color(c); col.offsetHSL(0,0,(Math.random()-0.5)*0.09); return col; }
+const vox=[]; // {x,y,z,c,k} — k picks the tile texture: 0 ground floor · 1 brick block · 2 solid block
+function V(x,y,z,c,k=2){ vox.push({x,y,z,c:(c&&c.isColor)?c:new THREE.Color(c),k}); }
 function buildVoxels(){
-  const g=new THREE.BoxGeometry(1,1,1);
-  const m=new THREE.MeshLambertMaterial({map:BRICKTEX});
-  const im=new THREE.InstancedMesh(g,m,vox.length);
-  const M=new THREE.Matrix4();
-  vox.forEach((v,i)=>{ M.setPosition(v.x,v.y,v.z); im.setMatrixAt(i,M); im.setColorAt(i,v.c); });
-  im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true;
-  scene.add(im);
+  const g=new THREE.BoxGeometry(1,1,1), M=new THREE.Matrix4();
+  const mats=[new THREE.MeshLambertMaterial({map:GRNDTEX}),
+              new THREE.MeshLambertMaterial({map:BRICKTEX}),
+              new THREE.MeshLambertMaterial({map:SOLIDTEX})];
+  for(let k=0;k<3;k++){
+    const list=vox.filter(v=>v.k===k);
+    if(!list.length) continue;
+    const im=new THREE.InstancedMesh(g,mats[k],list.length);
+    list.forEach((v,i)=>{ M.setPosition(v.x,v.y,v.z); im.setMatrixAt(i,M); im.setColorAt(i,v.c); });
+    im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true;
+    scene.add(im);
+  }
 }
 
 /* ══════════════ collision grid ══════════════ */
@@ -346,14 +350,15 @@ const key=(x,y)=>x+','+y;
 const isSolid=(x,y)=>solid.has(key(x,y));
 
 /* ══════════════ level builders ══════════════ */
-const C={groundA:0xb5502a, groundB:0x9c421f, brick:0xa04a20, brickHi:0xc26a34,
-         pipe:0x1f9e30, pipeDark:0x0d7a1f, q:0xf8b800, used:0x8a6d1f};
+/* NES overworld palette: burnt-orange masonry, pipe greens, block yellows */
+const C={groundA:0xffffff, groundB:0xffffff, brick:0xffffff, brickHi:0xffffff,
+         pipe:0x00c800, pipeDark:0x009000, q:0xf8b800, used:0x8a6d1f};
 
 function ground(x0,x1){
   for(let x=x0;x<=x1;x++){
-    // uniform walkable top row like SMB's solid floor; variation lives in the fill below
-    V(x,0,0,jitter(C.groundA)); V(x,1,0,jitter(C.groundA));
-    V(x,-1,0,jitter(C.groundB)); V(x,-2,0,jitter(C.groundA)); // decorative fill to screen bottom
+    // two walkable rows of the classic floor tile, flat color like the NES original
+    V(x,0,0,0xffffff,0); V(x,1,0,0xffffff,0);
+    V(x,-1,0,0xffffff,0); V(x,-2,0,0xffffff,0); // decorative fill to screen bottom
     solid.add(key(x,0)); solid.add(key(x,1));
   }
 }
@@ -370,72 +375,101 @@ function pipe(x,T){ // solid cells y=2..T, visual cylinders
       new THREE.MeshBasicMaterial({color:0x06280c}));
   hole.rotation.x=-Math.PI/2; hole.position.set(x+0.5,T+0.53,0); scene.add(hole);
 }
-function stairCol(x,h){ for(let y=2;y<=1+h;y++){ V(x,y,0,jitter(((x+y)%2)?C.groundA:C.groundB)); solid.add(key(x,y)); } }
+function stairCol(x,h){ for(let y=2;y<=1+h;y++){ V(x,y,0,0xffffff,2); solid.add(key(x,y)); } }
 
 /* ── ? blocks (dynamic) ── */
 const qblocks=new Map(); // "x,y" -> {mesh,used,bump,skill}  (skill = index into R.skills, -1 = plain coin block)
-function qTexture(){
+/* two blink frames like the NES original: bright yellow ↔ dimmed amber */
+function qTexture(dim){
   const c=document.createElement('canvas'); c.width=c.height=64;
   const g=c.getContext('2d');
-  g.fillStyle='#f8b800'; g.fillRect(0,0,64,64);
-  g.fillStyle='#c88400'; g.fillRect(0,0,64,6); g.fillRect(0,58,64,6); g.fillRect(0,0,6,64); g.fillRect(58,0,6,64);
-  g.fillStyle='#3a2a00'; g.font='bold 40px monospace'; g.textAlign='center'; g.textBaseline='middle';
-  g.fillText('?',32,36);
+  g.fillStyle=dim?'#d89000':'#f8b800'; g.fillRect(0,0,64,64);          // face
+  g.fillStyle=dim?'#a05800':'#c87800';                                  // dark border
+  g.fillRect(0,0,64,5); g.fillRect(0,59,64,5); g.fillRect(0,0,5,64); g.fillRect(59,0,5,64);
+  g.fillStyle=dim?'#f0b020':'#ffe090'; g.fillRect(5,5,54,2); g.fillRect(5,5,2,54); // inner top/left glint
+  for(const [rx,ry] of [[8,8],[50,8],[8,50],[50,50]]){                  // corner rivets
+    g.fillStyle=dim?'#b87800':'#fff0b0'; g.fillRect(rx,ry,6,6);
+    g.fillStyle=dim?'#806000':'#c89030'; g.fillRect(rx,ry+5,6,1); g.fillRect(rx+5,ry,1,6);
+  }
+  g.fillStyle=dim?'#7a4a00':'#5a3400'; g.font='bold 40px monospace';   // the "?"
+  g.textAlign='center'; g.textBaseline='middle'; g.fillText('?',32,36);
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
-const QTEX=qTexture();
+const QTEX=qTexture(false), QTEX_DIM=qTexture(true);
 const QBOX_GEO=new THREE.BoxGeometry(1,1,1);
 const QDEFAULT_MAT=new THREE.MeshLambertMaterial({map:QTEX});
-let QUSED_MAT=null, QFLASH_MAT=null;
+let QUSED_MAT=null, QFLASH_MAT=null, QBLINK_MAT=null;
 
-/* ── surface textures ── */
+/* ── surface textures (flat NES palette, hard pixel edges) ── */
+/* one beveled masonry brick: light top/left edge, shadowed bottom/right */
+function bevelBrick(g,x,y,w,h){
+  g.fillStyle='#c84c0c'; g.fillRect(x,y,w,h);
+  g.fillStyle='#f09048'; g.fillRect(x,y,w,1); g.fillRect(x,y,1,h);
+  g.fillStyle='#883000'; g.fillRect(x,y+h-1,w,1); g.fillRect(x+w-1,y,1,h);
+}
+/* brick block: four running-bond courses of orange bricks on black mortar */
 function brickTexture(){
   const c=document.createElement('canvas'); c.width=c.height=32;
   const g=c.getContext('2d');
-  /* SMB-style block: bold dark outline, beveled face, speckle noise, corner studs.
-     drawn in grayscale so the per-instance voxel color tints the hue */
-  g.fillStyle='#e2e2e2'; g.fillRect(0,0,32,32);            // flat face
-  for(let i=0;i<80;i++){                                   // light speckle grain
-    g.fillStyle='#f4f4f4';
+  g.fillStyle='#000000'; g.fillRect(0,0,32,32);            // mortar
+  for(let r=0;r<4;r++){
+    const y=r*8, off=(r%2)?-8:0;                          // alternate courses offset half a brick
+    for(const bx of [off,off+16]) bevelBrick(g,bx+1,y+1,15,6);
+  }
+  const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+/* ground floor tile: two brick courses on top, offset courses below — the SMB floor look */
+function groundTexture(){
+  const c=document.createElement('canvas'); c.width=c.height=32;
+  const g=c.getContext('2d');
+  g.fillStyle='#000000'; g.fillRect(0,0,32,32);
+  bevelBrick(g,1,1,15,6);  bevelBrick(g,17,1,15,6);      // top course
+  bevelBrick(g,1,9,15,6);  bevelBrick(g,17,9,15,6);
+  bevelBrick(g,-7,17,15,6); bevelBrick(g,9,17,15,6); bevelBrick(g,25,17,15,6);   // offset course
+  bevelBrick(g,-7,25,15,6); bevelBrick(g,9,25,15,6); bevelBrick(g,25,25,15,6);
+  const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+/* solid block (stairs, castle): bold outline, beveled face, corner studs */
+function solidTexture(){
+  const c=document.createElement('canvas'); c.width=c.height=32;
+  const g=c.getContext('2d');
+  g.fillStyle='#d07030'; g.fillRect(0,0,32,32);          // flat face
+  for(let i=0;i<70;i++){                                  // light speckle grain
+    g.fillStyle='#e89050';
     g.fillRect(4+Math.floor(Math.random()*24),4+Math.floor(Math.random()*24),1,1);
   }
-  for(let i=0;i<80;i++){                                   // dark speckle grain
-    g.fillStyle='#bcbcbc';
+  for(let i=0;i<70;i++){                                  // dark speckle grain
+    g.fillStyle='#b05820';
     g.fillRect(4+Math.floor(Math.random()*24),4+Math.floor(Math.random()*24),1,1);
   }
   // bevel: bright top/left inner edge, shadowed bottom/right — chunky 3D block look
-  g.fillStyle='#ffffff'; g.fillRect(3,3,26,2); g.fillRect(3,3,2,26);
-  g.fillStyle='#909090'; g.fillRect(3,27,26,2); g.fillRect(27,3,2,26);
+  g.fillStyle='#f8b070'; g.fillRect(3,3,26,2); g.fillRect(3,3,2,26);
+  g.fillStyle='#904010'; g.fillRect(3,27,26,2); g.fillRect(27,3,2,26);
   // thick dark outline so every tile reads as an individual block
-  g.strokeStyle='#2e2e2e'; g.lineWidth=2; g.strokeRect(1,1,30,30);
+  g.strokeStyle='#1a1a1a'; g.lineWidth=2; g.strokeRect(1,1,30,30);
   // corner studs: dark rivet with a bright glint on its top-left
   for(const [px,py] of [[6,6],[24,6],[6,24],[24,24]]){
-    g.fillStyle='#3a3a3a'; g.fillRect(px,py,3,3);
-    g.fillStyle='#d8d8d8'; g.fillRect(px,py,1,1);
+    g.fillStyle='#3a2408'; g.fillRect(px,py,3,3);
+    g.fillStyle='#f8d0a0'; g.fillRect(px,py,1,1);
   }
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
 function pipeTexture(){
   const c=document.createElement('canvas'); c.width=64; c.height=64;
   const g=c.getContext('2d');
-  const grad=g.createLinearGradient(0,0,64,0);
-  grad.addColorStop(0,'#0a4a14'); grad.addColorStop(0.16,'#1f9e30');
-  grad.addColorStop(0.30,'#8eea96'); grad.addColorStop(0.44,'#1f9e30');
-  grad.addColorStop(0.80,'#0d5a1a'); grad.addColorStop(1,'#0a4a14');
-  g.fillStyle=grad; g.fillRect(0,0,64,64);
-  g.fillStyle='rgba(0,0,0,0.25)';
-  for(let y=0;y<64;y+=8) g.fillRect(0,y,64,1); // subtle horizontal seams
-  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+  /* hard cel-shaded bands like the NES pipe sprite: dark rim → green → bright highlight → green → shade */
+  const bands=[[0,'#009000',0.10],[0.10,'#00c800',0.16],[0.26,'#a8f8a0',0.14],[0.40,'#00c800',0.34],[0.74,'#00a800',0.18],[0.92,'#008000',0.08]];
+  for(const [s,col,e] of bands){ g.fillStyle=col; g.fillRect(Math.floor(s*64),0,Math.ceil((e-s)*64)+1,64); }
+  const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
 function coinTexture(){
   const c=document.createElement('canvas'); c.width=c.height=64;
   const g=c.getContext('2d');
-  g.fillStyle='#e8b020'; g.beginPath(); g.arc(32,32,31,0,7); g.fill();
-  g.fillStyle='#ffd854'; g.beginPath(); g.arc(32,32,24,0,7); g.fill();
-  g.strokeStyle='#b8860b'; g.lineWidth=3; g.beginPath(); g.arc(32,32,17,0,7); g.stroke();
-  g.fillStyle='#b8860b'; g.font='bold 26px monospace'; g.textAlign='center'; g.textBaseline='middle';
-  g.fillText('$',32,33);
-  g.fillStyle='#fff0a0'; g.fillRect(18,12,5,5); // specular pixel
+  g.fillStyle='#c87800'; g.beginPath(); g.arc(32,32,31,0,7); g.fill();   // dark gold rim
+  g.fillStyle='#ffd854'; g.beginPath(); g.arc(32,32,26,0,7); g.fill();   // bright face
+  g.strokeStyle='#c87800'; g.lineWidth=4;                                 // inner oval marking
+  g.beginPath(); g.ellipse(32,32,10,17,0,0,7); g.stroke();
+  g.fillStyle='#fff0a0'; g.fillRect(16,12,5,5); // specular pixel
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
 }
 function flagTexture(){
@@ -462,7 +496,8 @@ function flagTexture(){
     if(star[r][col]==='1') g.fillRect(cx-12+col*s, cy-10+r*s, s, s);
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.colorSpace=THREE.SRGBColorSpace; return t;
 }
-const BRICKTEX=brickTexture(), PIPETEX=pipeTexture(), COINTEX=coinTexture(), FLAGTEX=flagTexture();
+const GRNDTEX=groundTexture(), BRICKTEX=brickTexture(), SOLIDTEX=solidTexture(),
+      PIPETEX=pipeTexture(), COINTEX=coinTexture(), FLAGTEX=flagTexture();
 COINTEX.center.set(0.5,0.5); COINTEX.rotation=Math.PI/2; // make the $ stand upright on the coin faces
 const PIPEMAT=new THREE.MeshLambertMaterial({map:PIPETEX});
 
@@ -577,15 +612,11 @@ function grumFaceTexture(){
 function grassTexture(){
   const c=document.createElement('canvas'); c.width=c.height=64;
   const g=c.getContext('2d');
-  g.fillStyle='#43b04a'; g.fillRect(0,0,64,64);
-  const shades=['#3a9e40','#4cc454','#57d45f','#2f8c36'];
-  for(let i=0;i<220;i++){ // grass blade speckles
-    g.fillStyle=shades[i%shades.length];
-    g.fillRect(Math.floor(Math.random()*64),Math.floor(Math.random()*64),1,2+Math.floor(Math.random()*2));
-  }
-  for(let i=0;i<14;i++){ // tiny flowers
-    g.fillStyle=['#ffd854','#ff6b6b','#ffffff'][i%3];
-    g.fillRect(Math.floor(Math.random()*62),Math.floor(Math.random()*62),2,2);
+  g.fillStyle='#40b040'; g.fillRect(0,0,64,64);          // flat NES-style green
+  const shades=['#38a038','#48c048'];
+  for(let i=0;i<160;i++){ // sparse subtle speckle
+    g.fillStyle=shades[i%2];
+    g.fillRect(Math.floor(Math.random()*64),Math.floor(Math.random()*64),1,2);
   }
   const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter;
   t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(24,3); t.colorSpace=THREE.SRGBColorSpace; return t;
@@ -607,7 +638,41 @@ function qblock(x,y,skill=-1){
   solid.add(key(x,y));
   qblocks.set(key(x,y),{mesh,used:false,bump:0,baseY:y,skill});
 }
-function brickBlock(x,y){ V(x,y,0,jitter(C.brickHi)); solid.add(key(x,y)); }
+/* ── smashable brick blocks (dynamic meshes, unlike the static voxel batch) ── */
+const bricks=new Map(); // "x,y" -> {mesh}
+const BRICK_SPAWNS=[];  // every placed brick, so restart can rebuild them
+const BRICK_GEO=new THREE.BoxGeometry(1,1,1);
+const BRICK_MAT=new THREE.MeshLambertMaterial({map:BRICKTEX});
+function brickBlock(x,y){
+  BRICK_SPAWNS.push([x,y]);
+  const mesh=new THREE.Mesh(BRICK_GEO,BRICK_MAT);
+  mesh.position.set(x,y,0); scene.add(mesh);
+  bricks.set(key(x,y),{mesh});
+  solid.add(key(x,y));
+}
+/* flying quarter-brick shards when one is smashed */
+const debris=[];
+const SHARD_GEO=new THREE.BoxGeometry(0.44,0.44,0.44);
+function smashBrick(cx,cy){
+  const b=bricks.get(key(cx,cy)); if(!b) return;
+  bricks.delete(key(cx,cy));
+  solid.delete(key(cx,cy));
+  scene.remove(b.mesh);
+  addScore(50); S_BUMP(); setTimeout(()=>sfx([[220,.05],[140,.09]]),60); // crunch under the bump
+  for(const [ox,oy,vx,vy] of [[-0.24,-0.24,-3.5,9],[0.24,-0.24,3.5,9],[-0.24,0.24,-4.5,5.5],[0.24,0.24,4.5,5.5]]){
+    const m=new THREE.Mesh(SHARD_GEO,BRICK_MAT);
+    m.position.set(cx+ox,cy+oy,0); scene.add(m);
+    debris.push({m,vx,vy,rv:(Math.random()-.5)*14,t:0});
+  }
+}
+function updateDebris(dt){
+  for(let i=debris.length-1;i>=0;i--){
+    const d=debris[i]; d.t+=dt; d.vy-=GRAV*dt;
+    d.m.position.x+=d.vx*dt; d.m.position.y+=d.vy*dt;
+    d.m.rotation.z+=d.rv*dt; d.m.rotation.x+=d.rv*0.6*dt;
+    if(d.t>1.1||d.m.position.y<-9){ scene.remove(d.m); debris.splice(i,1); }
+  }
+}
 
 /* ── coins ── */
 const coinGeo=new THREE.CylinderGeometry(0.38,0.38,0.09,14);
@@ -642,6 +707,7 @@ function floatLabel(text,x,y,opts){ const s=label(text,opts); s.position.set(x,y
 
 QUSED_MAT=new THREE.MeshLambertMaterial({color:C.used});
 QFLASH_MAT=new THREE.MeshLambertMaterial({map:QTEX,emissive:0xffd854,emissiveIntensity:1.1});
+QBLINK_MAT=new THREE.MeshLambertMaterial({map:QTEX_DIM}); // dim frame of the classic pulse
 
 /* ══════════════ build the level — a World 1-1 homage, resume zones in order ══════════════
    intro → lone ? → brick/? row → 4 rising pipes (Deltek · Replicon · ESDC · bonus)
@@ -684,7 +750,7 @@ coinRow(196,202,3.4);
 
 /* ── signposts & labels ── */
 function signpost(x,text,{post=true,ly=6.8}={}){
-  if(post){ V(x,2,0,C.brick); V(x,3,0,C.brick); solid.add(key(x,2)); solid.add(key(x,3)); }
+  if(post){ V(x,2,0,0xffffff,1); V(x,3,0,0xffffff,1); solid.add(key(x,2)); solid.add(key(x,3)); }
   const s=label(text,{size:36,color:'#ffd854'}); s.position.set(x,ly,0); scene.add(s);
 }
 signpost(8,'CAREER 1-1');
@@ -715,14 +781,14 @@ cflagMesh.position.set(217.6,13.4,0); scene.add(cflagMesh);
   const dark=0x140a04;
   for(let x=212;x<=222;x++) for(let y=2;y<=7;y++){
     if(x===217&&y<=4) continue;                                   // door opening
-    if((x===214||x===220)&&y===5){ V(x,y,0,dark); continue; }     // windows
-    V(x,y,0,jitter(((x+y)%2)?0xb5502a:0x9c421f));
+    if((x===214||x===220)&&y===5){ V(x,y,0,dark,2); continue; }   // windows
+    V(x,y,0,0xffffff,2);
   }
-  for(let x=212;x<=222;x+=2){ if(x>=216&&x<=218) continue; V(x,8,0,jitter(0x9c421f)); } // crenellations
-  for(const tx of [210,224]) for(let y=2;y<=9;y++) V(tx,y,0,jitter((y%2)?0xb5502a:0x9c421f)); // towers
-  V(210,10,0,0x9c421f); V(224,10,0,0x9c421f);
-  for(let x=216;x<=218;x++) for(let y=8;y<=10;y++) V(x,y,0,jitter(((x+y)%2)?0xb5502a:0x9c421f)); // keep
-  V(216,11,0,0x9c421f); V(218,11,0,0x9c421f);                     // keep crenellations
+  for(let x=212;x<=222;x+=2){ if(x>=216&&x<=218) continue; V(x,8,0,0xffffff,2); } // crenellations
+  for(const tx of [210,224]) for(let y=2;y<=9;y++) V(tx,y,0,0xffffff,2); // towers
+  V(210,10,0,0xffffff,2); V(224,10,0,0xffffff,2);
+  for(let x=216;x<=218;x++) for(let y=8;y<=10;y++) V(x,y,0,0xffffff,2); // keep
+  V(216,11,0,0xffffff,2); V(218,11,0,0xffffff,2);                 // keep crenellations
   // hanging banners with the flag logo flanking the gate
   const bnGeo=new THREE.PlaneGeometry(0.7,1.5);
   const bnMat=new THREE.MeshLambertMaterial({map:FLAGTEX,side:THREE.DoubleSide});
@@ -786,6 +852,13 @@ function resetToStart(){
   for(const c of coins) scene.remove(c); coins.length=0;
   for(const [x,y] of coinSpawns) spawnCoinMesh(x,y);
   for(const pc of popCoins) scene.remove(pc.m); popCoins.length=0;
+  for(const d of debris) scene.remove(d.m); debris.length=0;
+  for(const b of bricks.values()) scene.remove(b.mesh); bricks.clear(); // rebuild every smashed brick
+  for(const [x,y] of BRICK_SPAWNS){
+    const mesh=new THREE.Mesh(BRICK_GEO,BRICK_MAT);
+    mesh.position.set(x,y,0); scene.add(mesh);
+    bricks.set(key(x,y),{mesh}); solid.add(key(x,y));
+  }
   for(const b of bursts){ scene.remove(b.pts); b.pts.geometry.dispose(); b.pts.material.dispose(); } bursts.length=0;
   for(const f of fireworks){ scene.remove(f.pts); f.pts.geometry.dispose(); f.pts.material.dispose(); }
   fireworks.length=0;
@@ -794,108 +867,18 @@ function resetToStart(){
   flashScreen(); sfx([[180,.05],[360,.05],[720,.12]]);
 }
 
-/* ── decorations: hills, clouds, bushes, trees, mountains, mushrooms ── */
+/* ── decorations: 1-1's skyline — rolling green hills, round clouds, bushes ── */
 // grass field behind the play area so background assets sit on ground, not sky
 {
   const field=new THREE.Mesh(new THREE.BoxGeometry(340,5,42),new THREE.MeshLambertMaterial({map:GRASSTEX}));
   field.position.set(110,-1.12,-21.5); scene.add(field); // top y=1.38, front face z=-0.5 hidden behind the brick row (no z-fighting)
 }
-// rolling hills with grass detail (clone so the repeat density suits the dome UVs)
+// rolling hills in the two NES overworld greens
 const hillGeo=new THREE.SphereGeometry(1,18,10,0,Math.PI*2,0,Math.PI/2);
-const hillTex=GRASSTEX.clone(); hillTex.repeat.set(3,1); hillTex.needsUpdate=true;
 for(let x=-10;x<246;x+=26){
   const r=(x/26)%2?9:6;
-  const h=new THREE.Mesh(hillGeo,new THREE.MeshLambertMaterial({color:((x/26)%2)?0x3cbc3c:0x2e9e2e,map:hillTex}));
+  const h=new THREE.Mesh(hillGeo,new THREE.MeshLambertMaterial({color:((x/26)%2)?0x58d854:0x00a800}));
   h.scale.set(r,r*0.75,r*0.4); h.position.set(x,1.4,-30); scene.add(h);
-}
-// distant hazy mountains with snow caps and rocky ridge streaks
-function mountainTexture(){
-  const c=document.createElement('canvas'); c.width=64; c.height=64;
-  const g=c.getContext('2d');
-  g.fillStyle='#a8ccf0'; g.fillRect(0,0,64,64);
-  for(let i=0;i<26;i++){ // shadowed ridgelines running down the slope
-    g.fillStyle='rgba(110,145,200,0.45)';
-    g.fillRect(Math.floor(Math.random()*64),Math.floor(Math.random()*36),2,12+Math.floor(Math.random()*22));
-  }
-  for(let i=0;i<20;i++){ // sunlit ridges
-    g.fillStyle='rgba(240,248,255,0.6)';
-    g.fillRect(Math.floor(Math.random()*64),Math.floor(Math.random()*36),1,8+Math.floor(Math.random()*18));
-  }
-  const t=new THREE.CanvasTexture(c); t.wrapS=THREE.RepeatWrapping; t.repeat.set(3,1); t.colorSpace=THREE.SRGBColorSpace; return t;
-}
-const mtnMat=new THREE.MeshLambertMaterial({map:mountainTexture()});
-const snowMat=new THREE.MeshLambertMaterial({color:0xf4f8ff});
-for(const [mx,r,h] of [[10,24,20],[65,30,26],[125,26,22],[185,32,28],[240,24,18]]){
-  const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,20),mtnMat);
-  m.position.set(mx,1+h/2-3,-58); scene.add(m);
-  const cap=new THREE.Mesh(new THREE.ConeGeometry(r*0.34,h*0.34,20),snowMat);
-  cap.position.set(mx,1+h-3-h*0.17,-58); scene.add(cap);
-  // secondary foothill peak so the silhouette isn't a single cone
-  const px=mx+r*0.75;
-  const m2=new THREE.Mesh(new THREE.ConeGeometry(r*0.55,h*0.6,16),mtnMat);
-  m2.position.set(px,1+h*0.3-3,-58); scene.add(m2);
-  const cap2=new THREE.Mesh(new THREE.ConeGeometry(r*0.2,h*0.22,16),snowMat);
-  cap2.position.set(px,1+h*0.6-3-h*0.11,-58); scene.add(cap2);
-}
-// trees
-const treeTrunkGeo=new THREE.CylinderGeometry(0.22,0.32,1.8,7);
-const treeSphereGeo=new THREE.SphereGeometry(1,10,8);
-const treeTrunkMat=new THREE.MeshLambertMaterial({color:0x7a4a20});
-const treeGreenMats=[0x2fae2f,0x37c437,0x26992a,0x45d445].map(c=>new THREE.MeshLambertMaterial({color:c}));
-const treeAutumnMats=[0xd88620,0xc85a18,0xe8a820].map(c=>new THREE.MeshLambertMaterial({color:c}));
-const appleGeo=new THREE.SphereGeometry(0.11,6,6);
-const appleMat=new THREE.MeshLambertMaterial({color:0xd81f26});
-function tree(x,z,s,autumn){
-  const trunk=new THREE.Mesh(treeTrunkGeo,treeTrunkMat);
-  trunk.scale.set(s,s,s); trunk.position.set(x,1.5+0.9*s,z); scene.add(trunk);
-  const mats=autumn?treeAutumnMats:treeGreenMats;
-  const m=mats[Math.floor(Math.random()*mats.length)];
-  const blobs=[[0,2.4,1.15],[-0.75,1.9,0.8],[0.75,2.0,0.85],[0,1.7,0.7]];
-  for(const [ox,oy,r] of blobs){
-    const b=new THREE.Mesh(treeSphereGeo,m);
-    b.scale.setScalar(r*s); b.position.set(x+ox*s,1.5+oy*s,z); scene.add(b);
-  }
-  if(!autumn&&Math.random()<0.4){ // apple tree: a few red fruits dotting the canopy
-    for(let i=0;i<3;i++){
-      const b=blobs[Math.floor(Math.random()*blobs.length)];
-      const a=new THREE.Mesh(appleGeo,appleMat);
-      a.position.set(x+(b[0]+(Math.random()-.5)*0.8)*s, 1.5+(b[1]+(Math.random()-.5)*0.7)*s, z+b[2]*s*0.85);
-      scene.add(a);
-    }
-  }
-}
-for(let x=-6;x<248;x+=8+Math.random()*6) tree(x,-5-Math.random()*4,0.8+Math.random()*0.8,Math.random()<0.25);
-for(let x=-12;x<258;x+=11+Math.random()*8) tree(x,-12-Math.random()*7,0.7+Math.random()*0.6,Math.random()<0.25); // back row
-// mushrooms
-const mushStemGeo=new THREE.CylinderGeometry(0.2,0.27,0.55,10);
-const mushCapGeo=new THREE.SphereGeometry(0.5,12,8,0,Math.PI*2,0,Math.PI/2);
-const mushDotGeo=new THREE.SphereGeometry(0.09,6,6);
-const mushStemMat=new THREE.MeshLambertMaterial({color:0xf5efe0});
-const mushCapMat=new THREE.MeshLambertMaterial({color:0xe03030});
-const mushDotMat=new THREE.MeshLambertMaterial({color:0xffffff});
-function mushroom(x,z){
-  const g=new THREE.Group();
-  const stem=new THREE.Mesh(mushStemGeo,mushStemMat);
-  stem.position.y=0.27; g.add(stem);
-  const cap=new THREE.Mesh(mushCapGeo,mushCapMat);
-  cap.position.y=0.5; g.add(cap);
-  for(const [ox,oz] of [[0.26,0.14],[-0.2,0.26],[0.04,-0.32]]){
-    const dot=new THREE.Mesh(mushDotGeo,mushDotMat);
-    dot.position.set(ox,0.66,oz); g.add(dot);
-  }
-  g.position.set(x,1.5,z); scene.add(g);
-}
-[18,52,95,138,178,214].forEach(x=>mushroom(x,-1.8-Math.random()*1.5));
-// weathered rocks and pebbles scattered across the field
-const rockMat=new THREE.MeshLambertMaterial({color:0x9a9a90});
-const rockGeo=new THREE.DodecahedronGeometry(0.32,0);
-for(let i=0;i<16;i++){
-  const rock=new THREE.Mesh(rockGeo,rockMat);
-  const s=0.4+Math.random()*0.9;
-  rock.scale.set(s,s*0.65,s*(0.8+Math.random()*0.4));
-  rock.position.set(-8+Math.random()*252,1.42,-1-Math.random()*3.5);
-  rock.rotation.set(Math.random()*0.4,Math.random()*6,Math.random()*0.4);
-  scene.add(rock);
 }
 // stars + moon (night mode)
 const starGeo=new THREE.BufferGeometry();
@@ -938,7 +921,6 @@ for(let i=0;i<5;i++){
 }
 let night=false;
 const cloudMat=new THREE.MeshBasicMaterial({color:0xffffff});
-const cloudShadeMat=new THREE.MeshBasicMaterial({color:0xdde6f5});
 function toggleNight(){
   night=!night;
   const bg=night?0x0a0e2e:0x5c94fc;
@@ -949,39 +931,27 @@ function toggleNight(){
   sunGroup.visible=!night;
   for(const bd of birds) bd.g.visible=!night;
   cloudMat.color.setHex(night?0x39406e:0xffffff);
-  cloudShadeMat.color.setHex(night?0x2c3258:0xdde6f5);
   const b=document.getElementById('btnNight'); if(b){ b.classList.toggle('off',night); b.setAttribute('aria-pressed',String(!night)); }
   if(musicOn&&AC){ musNext=AC.currentTime+0.1; } // restart the loop cleanly in the new mode/tempo
 }
-const clouds=[], cloudBoxGeo=new THREE.BoxGeometry(1,0.8,1);
+const clouds=[], cloudGeo=new THREE.SphereGeometry(1,12,10);
 for(let x=0;x<256;x+=13+Math.random()*8){
   const cl=new THREE.Group();
-  for(const [ox,oy,s] of [[0,0,1.6],[1.4,0.3,1.1],[-1.4,0.25,1.15],[0.6,0.8,0.9],[0.9,-0.2,0.8],[-0.7,0.55,0.7]]){
-    const b=new THREE.Mesh(cloudBoxGeo,oy<0?cloudShadeMat:cloudMat); // shaded underside
+  /* the classic SMB cloud: a row of round white puffs, crown puff on top */
+  for(const [ox,oy,s] of [[0,0,1.4],[1.3,0.15,1.0],[-1.3,0.1,1.05],[0.55,0.7,0.8],[-0.6,0.6,0.75]]){
+    const b=new THREE.Mesh(cloudGeo,cloudMat);
     b.scale.setScalar(s); b.position.set(ox,oy,0); cl.add(b);
   }
   cl.position.set(x,12.5+Math.random()*4,-22); scene.add(cl); clouds.push(cl);
 }
+// plain green shrub domes — three rounded bumps, no flowers or berries (straight from 1-1)
 const bushGeo=new THREE.SphereGeometry(0.9,10,8,0,Math.PI*2,0,Math.PI/2);
-const bushMat=new THREE.MeshLambertMaterial({color:0x2fae2f});
-const flowerGeo=new THREE.SphereGeometry(0.09,6,6);
-const flowerMats=[0xffd854,0xff6b6b,0xffffff].map(c=>new THREE.MeshLambertMaterial({color:c}));
-const berryMat=new THREE.MeshLambertMaterial({color:0xc82828});
+const bushMat=new THREE.MeshLambertMaterial({color:0x00a800});
 for(let x=8;x<226;x+=17+Math.random()*9){
   const bush=new THREE.Group();
   for(const ox of [-0.9,0,0.9]){
     const b=new THREE.Mesh(bushGeo,bushMat);
     b.position.x=ox; b.scale.setScalar(0.85+Math.random()*0.3); bush.add(b); // lumpy, uneven domes
-  }
-  for(let f=0;f<3;f++){ // a few flowers dotting the bush
-    const fl=new THREE.Mesh(flowerGeo,flowerMats[Math.floor(Math.random()*flowerMats.length)]);
-    fl.position.set((Math.random()-0.5)*1.8,0.55+Math.random()*0.3,0.3); bush.add(fl);
-  }
-  if(Math.random()<0.5){ // half the bushes carry berries
-    for(let i=0;i<4;i++){
-      const berry=new THREE.Mesh(flowerGeo,berryMat);
-      berry.position.set((Math.random()-0.5)*2,0.45+Math.random()*0.35,0.35); bush.add(berry);
-    }
   }
   bush.scale.setScalar(0.75+Math.random()*0.5); // size variety along the row
   bush.position.set(x,1.5,-2.5); scene.add(bush);
@@ -1413,6 +1383,7 @@ function popCoin(x,y){
   popCoins.push({m,vy:11,t:0});
 }
 function bumpBlock(cx,cy){
+  if(bricks.has(key(cx,cy))){ smashBrick(cx,cy); return; } // airborne bricks shatter
   const b=qblocks.get(key(cx,cy));
   if(b && !b.used){
     b.used=true; b.bump=1;
@@ -1522,6 +1493,7 @@ function tick(now){
     }
   }
   updateBursts(dt);
+  updateDebris(dt);
 
   player.position.set(P.x,P.y,0);
   player.rotation.y=P.face*Math.PI/2*0.9; // front of the model faces the direction of travel
@@ -1537,8 +1509,10 @@ function tick(now){
   shoes[0].parent.rotation.x=walking?-sw*0.6:(P.grounded?0:0.45);
   shoes[1].parent.rotation.x=walking?sw*0.6:(P.grounded?0:-0.35);
 
-  /* ── ? block bump anim ── */
+  /* ── ? block blink (classic two-frame pulse) + bump anim ── */
+  const qMat=(Math.floor(now/380)%2)?QBLINK_MAT:QDEFAULT_MAT;
   for(const b of qblocks.values()){
+    if(!b.used) b.mesh.material=qMat;
     if(b.bump>0){ b.bump=Math.max(0,b.bump-dt*4);
       b.mesh.position.y=b.baseY+Math.sin(b.bump*Math.PI)*0.35; }
   }
