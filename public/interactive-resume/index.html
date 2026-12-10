@@ -32,6 +32,10 @@
           padding:14px 26px;opacity:0;transition:all .5s;z-index:6;pointer-events:none}
   #banner #tally{font-size:12px;color:#fff;margin-top:12px;min-height:14px;text-shadow:2px 2px 0 #000}
   #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9;transition:opacity .15s}
+  #iris{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;transition:opacity .1s;
+        -webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 0 100vmax,#000 100vmax);
+        mask-image:radial-gradient(circle at 50% 50%,transparent 0 100vmax,#000 100vmax)}
+  #iris.on{opacity:1}
   #banner.show{opacity:1;transform:translateX(-50%) scale(1)}
   #panel{position:fixed;left:50%;top:100px;transform:translate(-50%,-180%);width:min(820px,95vw);max-height:36vh;overflow:auto;
          background:#6b3a1e;border:4px solid #000;
@@ -107,6 +111,7 @@
 <div id="help">← → / A D MOVE &nbsp;·&nbsp; SPACE / ↑ JUMP &nbsp;·&nbsp; N NIGHT &nbsp;·&nbsp; M MUSIC &nbsp;·&nbsp; HIT ? BLOCKS · STOMP GRUMBLERS · REACH THE FLAG</div>
 <div id="banner">★ COURSE CLEAR! ★<div id="tally"></div></div>
 <div id="flash"></div>
+<div id="iris"></div>
 <div id="panel" aria-hidden="true" inert></div>
 <div id="touch">
   <div class="pad">
@@ -681,6 +686,17 @@ buildVoxels(); // one instanced mesh for every static voxel (ground, bricks, sta
 }
 let flagSlideTimer=null;
 function flashScreen(){ const f=document.getElementById('flash'); f.style.opacity=1; setTimeout(()=>f.style.opacity=0,140); }
+/* iris-close transition: a black overlay whose hole shrinks inward from all sides */
+function irisClose(done){
+  const el=document.getElementById('iris'); if(!el){ done(); return; }
+  el.classList.add('on');
+  const t0=performance.now(), DUR=650;
+  (function step(now){
+    const p=Math.min(1,(now-t0)/DUR), r=100*(1-p)*(1-p); // ease-in: hole closes faster at the end
+    el.style.webkitMaskImage=el.style.maskImage=`radial-gradient(circle at 50% 50%,transparent 0 ${r}vmax,#000 ${r}vmax)`;
+    if(p<1) requestAnimationFrame(step); else done();
+  })(t0);
+}
 function warpToStart(){
   P.x=4; P.y=2.36; P.vx=0; P.vy=0; P.grounded=false; P.checkpoint=4;
   if(cleared){ // warp after reaching the flagpole: undo the clear state
@@ -690,7 +706,7 @@ function warpToStart(){
     flagMesh.position.y=12.6;
   }
   flashScreen(); sfx([[180,.05],[360,.05],[720,.12]]);
-  setTimeout(()=>{ location.href='https://moonisahmed.com'; },400); // let the flash play, then leave the game
+  irisClose(()=>{ location.href='https://moonisahmed.com'; }); // iris shut from all sides, then leave the game
 }
 function resetToStart(){
   P.x=4; P.y=2.36; P.vx=0; P.vy=0; P.grounded=false; P.dead=0; P.deadT=0; P.checkpoint=4;
