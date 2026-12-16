@@ -174,7 +174,7 @@
       "logo": "/projects/pit-wall.svg",
       "name": "Pit Wall",
       "year": "2026",
-      "tagline": "Formula 1 regulations explainer with cited answers",
+      "tagline": "Formula 1 regulations explainer retrieval-augmented generation (RAG) app with cited answers",
       "description": "Ever wondered why lapped cars sometimes unlap themselves, or what the cost cap actually covers? Pit Wall lets you ask the 2027 FIA Formula 1 Regulations in plain English and get a clear answer in seconds, with the exact regulation passages cited so you can check the source yourself. And when the rulebook doesn't cover your question, it tells you that instead of making something up.",
       "bullets": [
         "Real corpus, no samples: 2,683 passages fetched from fia.com at seed time, embedded with Cohere Embed and stored in Postgres with pgvector.",
