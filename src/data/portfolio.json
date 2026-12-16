@@ -18,7 +18,7 @@
   "about": {
     "bio": [
       "I'm a senior full stack software engineer with 7+ years of experience building and scaling enterprise SaaS products used by 100K+ active users. As a core engineer on Deltek's Polaris PSA platform, I own features end to end: technical design, GraphQL APIs, React frontend, rollout, and operations. My impact runs through reliability and developer productivity: an AI assisted test triage system that cut failure investigation from hours to minutes, legacy stack modernization (React 16 to 18, Apollo Server v2 to v4), and a roughly 90% reduction in testing infrastructure costs. I mentor engineers and lead quarterly planning and technical debt initiatives.",
-      "I care about code quality, developer experience, and building systems that are resilient and maintainable. Lately I have been designing, building, and deploying my own products end to end, including mini-North, a document question answering app with cited answers, PeopleCycle, a people platform for performance reviews and calibration, and Mr. Market, a stock valuation dashboard. All three are live and linked in the projects section below.",
+      "I care about code quality, developer experience, and building systems that are resilient and maintainable. Lately I have been designing, building, and deploying my own products end to end, including Pit Wall, a Formula 1 regulations explainer with cited answers over the complete official 2027 FIA rulebook, PeopleCycle, a people platform for performance reviews and calibration, and Mr. Market, a stock valuation dashboard. All three are live and linked in the projects section below.",
       "Bachelor of Science in Computer Science (Software Engineering concentration) from the University of Calgary, 2018."
     ],
     "stats": [
@@ -35,7 +35,7 @@
         "label": "Reduction in testing costs"
       },
       {
-        "value": "5→1",
+        "value": "5\u21921",
         "label": "Day release cycle reduction"
       }
     ]
@@ -100,7 +100,7 @@
   "work": [
     {
       "title": "Full Stack Software Engineer (Software Engineer III)",
-      "period": "Nov 2023 – Jan 2026",
+      "period": "Nov 2023 \u2013 Jan 2026",
       "startDate": "2023-11",
       "endDate": "2026-01",
       "company": "Deltek (Replicon)",
@@ -129,7 +129,7 @@
     },
     {
       "title": "Software Engineer III (Test Automation to Software Engineer I)",
-      "period": "Jan 2019 – Nov 2023",
+      "period": "Jan 2019 \u2013 Nov 2023",
       "startDate": "2019-01",
       "endDate": "2023-11",
       "company": "Replicon",
@@ -155,7 +155,7 @@
     },
     {
       "title": "Software Developer Intern",
-      "period": "Jan 2018 – Sep 2018",
+      "period": "Jan 2018 \u2013 Sep 2018",
       "startDate": "2018-01",
       "endDate": "2018-09",
       "company": "Employment and Social Development Canada",
@@ -171,15 +171,15 @@
   ],
   "projects": [
     {
-      "logo": "/projects/mini-north.svg",
-      "name": "mini-North",
+      "logo": "/projects/pit-wall.svg",
+      "name": "Pit Wall",
       "year": "2026",
-      "tagline": "Small retrieval-augmented generation (RAG) app with cited answers",
-      "description": "mini-North is a small retrieval-augmented generation (RAG) application: load documents, ask questions, and receive answers whose claims cite the source passages used to generate them. It was built as a portfolio project to explore production-style Python, semantic retrieval, grounded generation, and the product behaviour needed to make AI answers trustworthy.",
+      "tagline": "Formula 1 regulations explainer retrieval-augmented generation (RAG) app with cited answers",
+      "description": "Ever wondered why lapped cars sometimes unlap themselves, or what the cost cap actually covers? Pit Wall lets you ask the 2027 FIA Formula 1 Regulations in plain English and get a clear answer in seconds, with the exact regulation passages cited so you can check the source yourself. And when the rulebook doesn't cover your question, it tells you that instead of making something up.",
       "bullets": [
-        "Cited answers: every response links back to the retrieved passages it was grounded in, with similarity scores.",
-        "Honest refusal below a similarity threshold, so uncovered questions return an explicit I don't know rather than a hallucination.",
-        "Admin-token protected ingestion and rate-limited public questions, deployed as a FastAPI service with a React frontend on Vercel and Neon Postgres."
+        "Real corpus, no samples: 2,683 passages fetched from fia.com at seed time, embedded with Cohere Embed and stored in Postgres with pgvector.",
+        "Cited answers with similarity scores, and an honest refusal below threshold so uncovered questions return an explicit I don't know.",
+        "Admin-token protected seeding with rate-limit aware batching, public questions rate limited, deployed as a FastAPI service with a React frontend on Vercel and Neon."
       ],
       "stack": [
         "Python",
@@ -189,8 +189,8 @@
         "PostgreSQL",
         "Cohere"
       ],
-      "liveUrl": "https://mininorth.moonisahmed.com",
-      "repoUrl": "https://github.com/moonisahmed/mini-north"
+      "liveUrl": "https://pitwall.moonisahmed.com",
+      "repoUrl": "https://github.com/moonisahmed/pit-wall"
     },
     {
       "logo": "/projects/value-ledger.svg",
